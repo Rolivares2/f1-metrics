@@ -218,3 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datos locales de la app
+data/
+*.db
+*.db-wal
+*.db-shm
+*.f1cap.gz
+node_modules/
