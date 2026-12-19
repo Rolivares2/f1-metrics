@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flag } from './lib/flags.js'
-import { lineChart, type LineOptions } from './lib/lines.js'
 import { teamColor } from './data'
 import type { DialogRequest } from './context'
 
@@ -99,12 +98,7 @@ export function Picker({ items, actions, onToggle, children }: {
   )
 }
 
-/** Envuelve el motor de gráficos SVG. */
-export function Chart(options: LineOptions) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (ref.current) lineChart(ref.current, options) })
-  return <div ref={ref} />
-}
+export { Chart } from './charts'
 
 export function Dialog({ request, onClose }: { request: DialogRequest; onClose: (value: string | null) => void }) {
   const ref = useRef<HTMLDialogElement>(null)

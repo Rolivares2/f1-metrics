@@ -424,3 +424,8 @@ body[data-section=sesiones] #drop, body[data-section=sesiones] #import-log { ord
 .sessions .team .swatch { margin-right: 6px; }
 .facts.career { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 .career b { font-size: 32px; }
+
+/* ---------- Recharts ---------- */
+.chart { margin: 0; }
+.chart figcaption { font: 500 12px var(--text); margin-bottom: 4px; }
+.chart .tip { position: static; }
