@@ -9,7 +9,6 @@ Requiere Python 3.12+, Node 22+ (interfaz) y Rust (companion).
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m pip install -r requirements.txt
 cd web\my-app; npm ci; npm run build; cd ..\..
 cargo build --release --manifest-path companion\Cargo.toml
 copy companion\target\release\F1Metrics.exe .
