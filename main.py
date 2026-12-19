@@ -1,18 +1,37 @@
-from receiver import UDPReceiver
-from parser_handler import parser_handler
-from constants import PacketId
+"""Arranca F1 Metrics: receptor de telemetría, API y web.
 
-receiver = UDPReceiver()
+Variables de entorno opcionales: PORT, UDP_PORT, UDP_HOST, DB_FILE.
+"""
+import logging
+import os
+from pathlib import Path
 
-try:
-    for data in receiver.packets():
-        decoded = parser_handler(data)
-        if decoded is None:
-            continue
+import uvicorn
 
-        packet_id, payload = decoded
+from app.api import create_app
+from app.db import Repo
+from app.store import TelemetryStore
+from app.telemetry import TelemetryService
 
-except KeyboardInterrupt:
-    pass
-finally:
-    receiver.close()
+ROOT = Path(__file__).resolve().parent
+
+
+def main():
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    db_file = Path(os.environ.get("DB_FILE") or ROOT / "data" / "f1.db")
+    port = int(os.environ.get("PORT") or 3000)
+
+    repo = Repo(db_file)
+    store = TelemetryStore(repo)
+    telemetry = TelemetryService(store, capture_dir=db_file.parent / "captures")
+    # UDP escucha en la red local para recibir desde una consola u otro PC
+    telemetry.listen(os.environ.get("UDP_HOST", "0.0.0.0"), int(os.environ.get("UDP_PORT") or 20777))
+
+    app = create_app(repo, store, telemetry, ROOT / "web" / "legacy")
+    logging.info("F1 Metrics listo en http://localhost:%s", port)
+    # La web solo se sirve en este equipo: no hay autenticación.
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+
+
+if __name__ == "__main__":
+    main()
