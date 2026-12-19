@@ -226,3 +226,7 @@ data/
 *.db-shm
 *.f1cap.gz
 node_modules/
+
+# Companion en Rust
+companion/target/
+F1Metrics.exe
