@@ -27,7 +27,12 @@ def main():
     # UDP escucha en la red local para recibir desde una consola u otro PC
     telemetry.listen(os.environ.get("UDP_HOST", "0.0.0.0"), int(os.environ.get("UDP_PORT") or 20777))
 
-    app = create_app(repo, store, telemetry, ROOT / "web" / "legacy")
+    # interfaz de React si está compilada; si no, la anterior en JavaScript
+    web = ROOT / "web" / "my-app" / "dist"
+    if not (web / "index.html").exists():
+        web = ROOT / "web" / "legacy"
+        logging.info("Interfaz React sin compilar: ejecuta `npm ci && npm run build` en web/my-app")
+    app = create_app(repo, store, telemetry, web)
     logging.info("F1 Metrics listo en http://localhost:%s", port)
     # La web solo se sirve en este equipo: no hay autenticación.
     uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
