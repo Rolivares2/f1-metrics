@@ -3,58 +3,56 @@
 #![windows_subsystem = "windows"]
 
 mod server;
+mod ui;
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
 
-use windows_sys::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, RECT, WPARAM};
-use windows_sys::Win32::Graphics::Gdi::{
-    BeginPaint, CreateFontW, CreateSolidBrush, DeleteObject, DrawTextW, Ellipse, EndPaint, FillRect, GetStockObject,
-    InvalidateRect, SelectObject, SetBkMode, SetTextColor, DT_LEFT, DT_NOPREFIX, DT_WORDBREAK, HFONT, NULL_PEN,
-    PAINTSTRUCT, TRANSPARENT,
-};
+use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute;
+use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows_sys::Win32::UI::HiDpi::{GetDpiForSystem, SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_SYSTEM_AWARE};
-use windows_sys::Win32::UI::Shell::ShellExecuteW;
+use windows_sys::Win32::UI::Controls::{DRAWITEMSTRUCT, ODS_FOCUS, ODS_NOFOCUSRECT, ODS_SELECTED};
+use windows_sys::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_SYSTEM_AWARE};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT};
+use windows_sys::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass, ShellExecuteW};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-/// El mismo PORT que usa main.py (3000 si no se indica).
+use ui::{rect, scale, wide, Color};
+
+/// El mismo `PORT` que usa main.py (3000 si no se indica).
 fn port() -> u16 {
     std::env::var("PORT").ok().and_then(|v| v.parse().ok()).unwrap_or(3000)
 }
+
+const WIDTH: i32 = 400;
+const HEIGHT: i32 = 232;
 const ID_OPEN: usize = 1;
 const ID_EXIT: usize = 2;
+const WM_MOUSELEAVE_MESSAGE: u32 = 0x02A3;
 
-#[derive(Default)]
 struct View {
-    color: COLORREF,
+    color: Color,
     title: String,
     detail: String,
 }
 
-static VIEW: Mutex<View> = Mutex::new(View { color: 0, title: String::new(), detail: String::new() });
-static FONTS: Mutex<(HFONT, HFONT)> = Mutex::new((0, 0));
-
-const fn rgb(r: u8, g: u8, b: u8) -> COLORREF {
-    r as u32 | (g as u32) << 8 | (b as u32) << 16
-}
-const GREY: COLORREF = rgb(138, 141, 152);
-const AMBER: COLORREF = rgb(224, 150, 0);
-const GREEN: COLORREF = rgb(0, 170, 110);
-const RED: COLORREF = rgb(213, 10, 10);
-
-fn wide(text: &str) -> Vec<u16> {
-    text.encode_utf16().chain(Some(0)).collect()
+struct Fonts {
+    brand: HFONT,
+    badge: HFONT,
+    title: HFONT,
+    body: HFONT,
+    button: HFONT,
 }
 
-fn scale(value: i32) -> i32 {
-    value * unsafe { GetDpiForSystem() } as i32 / 96
-}
+static VIEW: Mutex<View> = Mutex::new(View { color: ui::GREY, title: String::new(), detail: String::new() });
+static FONTS: Mutex<Fonts> = Mutex::new(Fonts { brand: 0, badge: 0, title: 0, body: 0, button: 0 });
+static HOVERED: AtomicUsize = AtomicUsize::new(0);
 
-fn set_view(color: COLORREF, title: &str, detail: String) {
-    let mut view = VIEW.lock().unwrap();
-    *view = View { color, title: title.into(), detail };
+fn set_view(color: Color, title: &str, detail: String) {
+    *VIEW.lock().unwrap() = View { color, title: title.into(), detail };
 }
 
 /// Hilo aparte: arranca el servidor si hace falta y lo consulta cada segundo.
@@ -77,24 +75,24 @@ fn monitor(window: HWND) {
                 let rate = status.packets.saturating_sub(previous);
                 previous = status.packets;
                 if let Some(warning) = status.warning {
-                    set_view(RED, "Revisa el juego", warning);
+                    set_view(ui::PRIMARY, "Revisa el juego", warning);
                 } else if status.receiving {
                     let pace = if rate > 0 { format!(" · {rate} por segundo") } else { String::new() };
-                    set_view(GREEN, "Recibiendo paquetes", format!("{} en total{pace}", status.packets));
+                    set_view(ui::GREEN, "Recibiendo paquetes", format!("{} en total{pace}", status.packets));
                 } else if status.listening {
-                    set_view(AMBER, "Esperando al juego", format!("Puerto UDP {} · {} paquetes hasta ahora", status.port.unwrap_or(20777), status.packets));
+                    set_view(ui::AMBER, "Esperando al juego", format!("Puerto UDP {} · {} paquetes hasta ahora", status.port.unwrap_or(20777), status.packets));
                 } else {
-                    set_view(RED, "No se puede escuchar", "El puerto UDP está ocupado por otro programa".into());
+                    set_view(ui::PRIMARY, "No se puede escuchar", "El puerto UDP está ocupado por otro programa".into());
                 }
             }
             None => {
                 let stopped = child.as_mut().is_some_and(|c| !matches!(c.try_wait(), Ok(None)));
                 if let Some(error) = &problem {
-                    set_view(RED, "No se pudo arrancar", error.clone());
+                    set_view(ui::PRIMARY, "No se pudo arrancar", error.clone());
                 } else if stopped {
-                    set_view(RED, "El servidor se ha cerrado", "Mira data\\server.log".into());
+                    set_view(ui::PRIMARY, "El servidor se ha cerrado", "Mira data\\server.log".into());
                 } else {
-                    set_view(GREY, "Arrancando…", "Un momento".into());
+                    set_view(ui::GREY, "Arrancando…", "Un momento".into());
                 }
             }
         }
@@ -103,43 +101,92 @@ fn monitor(window: HWND) {
     }
 }
 
+/// Barra superior, piano de circuito y tarjeta de estado.
+unsafe fn draw(dc: HDC, client: RECT) {
+    let fonts = FONTS.lock().unwrap();
+    let view = VIEW.lock().unwrap();
+    ui::fill(dc, client, ui::SURFACE);
+
+    ui::fill(dc, rect(0, 0, WIDTH, 56), ui::CARBON);
+    for i in 0..WIDTH / 14 + 1 {
+        ui::fill(dc, rect(i * 14, 56, 14, 5), if i % 2 == 0 { ui::PRIMARY } else { ui::WHITE });
+    }
+    ui::fill_round(dc, rect(16, 14, 44, 28), 6, ui::PRIMARY);
+    ui::text(dc, "F1", fonts.badge, ui::WHITE, rect(16, 14, 44, 28), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    ui::text(dc, "Metrics", fonts.brand, ui::WHITE, rect(70, 14, 200, 28), DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+
+    ui::fill_round(dc, rect(16, 75, WIDTH - 32, 86), 16, ui::SHADOW);
+    ui::fill_round(dc, rect(16, 73, WIDTH - 32, 86), 16, ui::WHITE);
+    ui::fill_round(dc, rect(36, 92, 14, 14), 7, view.color);
+    ui::text(dc, &view.title, fonts.title, ui::CARBON, rect(62, 85, WIDTH - 90, 28), DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    ui::text(dc, &view.detail, fonts.body, ui::ON_VARIANT, rect(62, 115, WIDTH - 90, 40), DT_LEFT | DT_WORDBREAK);
+}
+
+/// Dibuja en memoria y copia de una vez, para que no parpadee cada segundo.
 unsafe fn paint(window: HWND) {
     let mut ps: PAINTSTRUCT = std::mem::zeroed();
-    let dc = BeginPaint(window, &mut ps);
+    let screen = BeginPaint(window, &mut ps);
     let mut client: RECT = std::mem::zeroed();
     GetClientRect(window, &mut client);
-
-    let background = CreateSolidBrush(rgb(21, 21, 30));
-    FillRect(dc, &client, background);
-    DeleteObject(background);
-
-    let view = VIEW.lock().unwrap();
-    let dot = CreateSolidBrush(view.color);
-    let old_brush = SelectObject(dc, dot);
-    let old_pen = SelectObject(dc, GetStockObject(NULL_PEN));
-    Ellipse(dc, scale(20), scale(26), scale(38), scale(44));
-    SelectObject(dc, old_brush);
-    SelectObject(dc, old_pen);
-    DeleteObject(dot);
-
-    let (large, small) = *FONTS.lock().unwrap();
-    SetBkMode(dc, TRANSPARENT as _);
-    let old_font = SelectObject(dc, large);
-    SetTextColor(dc, rgb(255, 255, 255));
-    let mut area = RECT { left: scale(50), top: scale(22), right: client.right - scale(16), bottom: scale(52) };
-    DrawTextW(dc, wide(&view.title).as_ptr(), -1, &mut area, DT_LEFT | DT_NOPREFIX);
-    SelectObject(dc, small);
-    SetTextColor(dc, rgb(201, 203, 211));
-    let mut area = RECT { left: scale(50), top: scale(54), right: client.right - scale(16), bottom: scale(100) };
-    DrawTextW(dc, wide(&view.detail).as_ptr(), -1, &mut area, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
-    SelectObject(dc, old_font);
+    let dc = CreateCompatibleDC(screen);
+    let bitmap = CreateCompatibleBitmap(screen, client.right, client.bottom);
+    let old = SelectObject(dc, bitmap);
+    draw(dc, client);
+    BitBlt(screen, 0, 0, client.right, client.bottom, dc, 0, 0, SRCCOPY);
+    SelectObject(dc, old);
+    DeleteObject(bitmap);
+    DeleteDC(dc);
     EndPaint(window, &ps);
+}
+
+/// Botón Material: relleno rojo para la acción principal, contorno para la otra.
+unsafe fn draw_button(item: &DRAWITEMSTRUCT) {
+    let primary = item.CtlID as usize == ID_OPEN;
+    let pressed = item.itemState & ODS_SELECTED != 0;
+    let hovered = HOVERED.load(Ordering::Relaxed) == item.CtlID as usize;
+    let focused = item.itemState & ODS_FOCUS != 0 && item.itemState & ODS_NOFOCUSRECT == 0;
+    let dc = item.hDC;
+    let area = item.rcItem;
+    ui::fill(dc, area, ui::SURFACE);
+    let label = if primary {
+        let color = if pressed { ui::PRIMARY_PRESSED } else if hovered { ui::PRIMARY_HOVER } else { ui::PRIMARY };
+        ui::fill_round(dc, area, 20, color);
+        ui::WHITE
+    } else {
+        ui::fill_round(dc, area, 20, if pressed || hovered { ui::PRIMARY_CONTAINER } else { ui::WHITE });
+        ui::stroke_round(dc, area, 20, ui::OUTLINE, 1);
+        ui::PRIMARY
+    };
+    if focused {
+        let inner = RECT { left: area.left + scale(4), top: area.top + scale(4), right: area.right - scale(4), bottom: area.bottom - scale(4) };
+        ui::stroke_round(dc, inner, 16, if primary { ui::WHITE } else { ui::PRIMARY }, 2);
+    }
+    let text = if primary { "Abrir F1 Metrics" } else { "Salir" };
+    let font = FONTS.lock().unwrap().button;
+    ui::text(dc, text, font, label, area, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+}
+
+/// Avisa cuando el puntero entra o sale de un botón.
+unsafe extern "system" fn hover(button: HWND, message: u32, wparam: WPARAM, lparam: LPARAM, id: usize, _data: usize) -> LRESULT {
+    if message == WM_MOUSEMOVE && HOVERED.swap(id, Ordering::Relaxed) != id {
+        let mut track = TRACKMOUSEEVENT { cbSize: std::mem::size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: TME_LEAVE, hwndTrack: button, dwHoverTime: 0 };
+        TrackMouseEvent(&mut track);
+        InvalidateRect(button, std::ptr::null(), 0);
+    } else if message == WM_MOUSELEAVE_MESSAGE {
+        HOVERED.store(0, Ordering::Relaxed);
+        InvalidateRect(button, std::ptr::null(), 0);
+    }
+    DefSubclassProc(button, message, wparam, lparam)
 }
 
 unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     match message {
         WM_PAINT => paint(window),
         WM_ERASEBKGND => return 1,
+        WM_DRAWITEM => {
+            draw_button(&*(lparam as *const DRAWITEMSTRUCT));
+            return 1;
+        }
         WM_COMMAND => match wparam & 0xFFFF {
             ID_OPEN => {
                 let url = wide(&format!("http://localhost:{}", port()));
@@ -156,9 +203,26 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
     0
 }
 
+/// Barra de título en carbono (Windows 11; en versiones anteriores se ignora).
+unsafe fn dark_title_bar(window: HWND) {
+    let dark: i32 = 1;
+    DwmSetWindowAttribute(window, 20, &dark as *const _ as *const _, 4);
+    let caption = ui::CARBON.gdi();
+    DwmSetWindowAttribute(window, 35, &caption as *const _ as *const _, 4);
+}
+
 fn main() {
     unsafe {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_SYSTEM_AWARE);
+        ui::start_gdiplus();
+        *FONTS.lock().unwrap() = Fonts {
+            brand: ui::font("Bahnschrift", 22, 600, false),
+            badge: ui::font("Bahnschrift", 20, 700, true),
+            title: ui::font("Bahnschrift", 20, 600, false),
+            body: ui::font("Segoe UI", 13, 400, false),
+            button: ui::font("Segoe UI", 14, 600, false),
+        };
+
         let instance = GetModuleHandleW(std::ptr::null());
         let class = wide("F1MetricsCompanion");
         let mut definition: WNDCLASSW = std::mem::zeroed();
@@ -166,30 +230,28 @@ fn main() {
         definition.hInstance = instance;
         definition.lpszClassName = class.as_ptr();
         definition.hCursor = LoadCursorW(0, IDC_ARROW);
+        definition.hIcon = ui::icon(ui::font("Bahnschrift", 18, 700, true));
         RegisterClassW(&definition);
 
         let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
-        let mut frame = RECT { left: 0, top: 0, right: scale(380), bottom: scale(160) };
+        let mut frame = rect(0, 0, WIDTH, HEIGHT);
         AdjustWindowRectEx(&mut frame, style, 0, 0);
         let window = CreateWindowExW(
             0, class.as_ptr(), wide("F1 Metrics").as_ptr(), style, CW_USEDEFAULT, CW_USEDEFAULT,
             frame.right - frame.left, frame.bottom - frame.top, 0, 0, instance, std::ptr::null(),
         );
+        dark_title_bar(window);
 
-        let font = |size: i32, weight: i32| {
-            CreateFontW(-scale(size), 0, 0, 0, weight, 0, 0, 0, 0, 0, 0, 5, 0, wide("Segoe UI").as_ptr())
-        };
-        *FONTS.lock().unwrap() = (font(19, 600), font(13, 400));
-        let button = |text: &str, id: usize, x: i32, width: i32| {
-            let handle = CreateWindowExW(
-                0, wide("BUTTON").as_ptr(), wide(text).as_ptr(), WS_CHILD | WS_VISIBLE | WS_TABSTOP,
-                scale(x), scale(112), scale(width), scale(32), window, id as isize, instance, std::ptr::null(),
+        // botones reales (teclado y lectores de pantalla) pintados por nosotros
+        for (id, x, width) in [(ID_OPEN, 16, 240), (ID_EXIT, 268, 116)] {
+            let label = wide(if id == ID_OPEN { "Abrir F1 Metrics" } else { "Salir" });
+            let button = CreateWindowExW(
+                0, wide("BUTTON").as_ptr(), label.as_ptr(), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW as u32,
+                scale(x), scale(176), scale(width), scale(40), window, id as isize, instance, std::ptr::null(),
             );
-            SendMessageW(handle, WM_SETFONT, font(13, 400) as WPARAM, 1);
-        };
-        button("Abrir F1 Metrics", ID_OPEN, 20, 200);
-        button("Salir", ID_EXIT, 232, 128);
-        set_view(GREY, "Arrancando…", "Un momento".into());
+            SetWindowSubclass(button, Some(hover), id, 0);
+        }
+        set_view(ui::GREY, "Arrancando…", "Un momento".into());
         ShowWindow(window, SW_SHOW);
 
         thread::spawn(move || monitor(window));
