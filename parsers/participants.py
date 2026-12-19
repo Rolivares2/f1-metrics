@@ -1,7 +1,7 @@
 import struct
 from dataclasses import dataclass
 
-from constants import Team, Platform
+from constants import Team, Platform, safe
 from parsers.header import HEADER_SIZE
 
 _CAR = struct.Struct("<7B32s2BHBB12B")
@@ -53,7 +53,7 @@ def parse_participants(data: bytes) -> list:
             telemetry_public=bool(v[8]),
             show_online_names=bool(v[9]),
             tech_level=v[10],
-            platform=Platform(v[11]),
+            platform=safe(Platform, v[11]),
             livery_colours=[tuple(colours[j:j + 3]) for j in range(0, v[12] * 3, 3)],
         ))
     return result

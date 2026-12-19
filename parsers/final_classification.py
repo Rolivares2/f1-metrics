@@ -2,7 +2,7 @@ import struct
 from dataclasses import dataclass
 
 from constants import (ResultStatus, ResultReason,
-                       ActualTyreCompound, VisualTyreCompound)
+                       ActualTyreCompound, VisualTyreCompound, safe)
 from parsers.header import HEADER_SIZE
 
 _CAR = struct.Struct("<BBBBBBBIdBBB8B8B8B")
@@ -42,14 +42,14 @@ def parse_final_classification(data: bytes) -> list:
             grid_position=v[2],
             points=v[3],
             num_pit_stops=v[4],
-            result_status=ResultStatus(v[5]),
-            result_reason=ResultReason(v[6]),
+            result_status=safe(ResultStatus, v[5]),
+            result_reason=safe(ResultReason, v[6]),
             best_lap_time_ms=v[7],
             total_race_time_s=v[8],
             penalties_time_s=v[9],
             num_penalties=v[10],
-            tyre_stints_actual=[ActualTyreCompound(c) for c in v[12:20][:n_stints]],
-            tyre_stints_visual=[VisualTyreCompound(c) for c in v[20:28][:n_stints]],
+            tyre_stints_actual=[safe(ActualTyreCompound, c) for c in v[12:20][:n_stints]],
+            tyre_stints_visual=[safe(VisualTyreCompound, c) for c in v[20:28][:n_stints]],
             tyre_stints_end_laps=list(v[28:36][:n_stints]),
         ))
     return results
