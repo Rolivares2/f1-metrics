@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>F1 Metrics</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23D50A0A'/%3E%3Cpath d='M8 23V9h16v4H13v2h9v4h-9v4z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <button class="icon-button burger" data-action="toggle-side" aria-label="Abrir el menú"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+      <span><b>F1</b> Metrics</span><span id="live-dot" class="live-badge" hidden>En directo</span>
+    </div>
+    <div class="season-bar">
+      <label for="season-select">Temporada</label>
+      <select id="season-select"></select>
+    </div>
+  </header>
+
+  <div class="layout">
+  <nav id="side" class="side" aria-label="Secciones"></nav>
+  <div class="scrim" data-action="toggle-side"></div>
+  <main id="app">
+    <div class="page-head"><h1 id="page-title"></h1><p id="page-intro"></p></div>
+    <section id="drop" class="drop" tabindex="0" aria-label="Importar resultados">
+      <div class="drop-text">
+        <strong>Añadir resultados</strong>
+        <span>Arrastra aquí los archivos CSV del juego; cada uno se coloca en su carrera.</span>
+      </div>
+      <label class="btn primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>Elegir archivos
+        <input id="file-input" type="file" accept=".csv,text/csv" multiple hidden>
+      </label>
+    </section>
+    <div id="import-log" class="import-log" aria-live="polite"></div>
+    <div id="view"></div>
+  </main>
+  </div>
+
+  <div id="drag-overlay" class="drag-overlay" hidden>Suelta los archivos para añadirlos</div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <dialog id="dlg"></dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

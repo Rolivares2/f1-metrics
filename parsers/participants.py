@@ -1,7 +1,7 @@
 import struct
 from dataclasses import dataclass
 
-from constants import Team, Platform
+from constants import Team, Platform, safe
 from parsers.header import HEADER_SIZE
 
 _CAR = struct.Struct("<7B32s2BHBB12B")
@@ -33,12 +33,20 @@ class Participant:
             return None
 
 
+MAX_CARS = 22
+
+
 def parse_participants(data: bytes) -> list:
-    num_active = data[HEADER_SIZE]
+    """Los 22 huecos, indexados por coche.
+
+    `numActiveCars` no sirve para recortar la lista: en multijugador o con mods hay coches
+    con índice mayor que ese número que sí corren (p. ej. 20 coches y numActiveCars = 18).
+    Los huecos vacíos llegan con equipo 255 y sin nombre.
+    """
     start = HEADER_SIZE + 1
     result = []
 
-    for i in range(num_active):
+    for i in range(MAX_CARS):
         v = _CAR.unpack_from(data, start + i * CAR_SIZE)
         colours = v[13:25]
         result.append(Participant(
@@ -53,7 +61,7 @@ def parse_participants(data: bytes) -> list:
             telemetry_public=bool(v[8]),
             show_online_names=bool(v[9]),
             tech_level=v[10],
-            platform=Platform(v[11]),
+            platform=safe(Platform, v[11]),
             livery_colours=[tuple(colours[j:j + 3]) for j in range(0, v[12] * 3, 3)],
         ))
     return result

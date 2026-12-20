@@ -218,3 +218,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datos locales de la app
+data/
+*.db
+*.db-wal
+*.db-shm
+*.f1cap.gz
+node_modules/
+
+# Companion en Rust
+companion/target/
+F1Metrics.exe
+
+# La interfaz tiene su propia carpeta src/lib (no es la "lib/" de Python)
+!web/my-app/src/lib/

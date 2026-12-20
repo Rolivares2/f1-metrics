@@ -1,8 +1,8 @@
 import struct
 from dataclasses import dataclass
 
-from constants import PitStatus, DriverStatus, ResultStatus
-from parser.header import HEADER_SIZE
+from constants import PitStatus, DriverStatus, ResultStatus, safe
+from parsers.header import HEADER_SIZE
 
 _LAP = struct.Struct("<IIHBHBHBHBfff15BHHBfB")
 LAP_SIZE = _LAP.size
@@ -44,9 +44,9 @@ class LapData:
     speed_trap_fastest_lap: int
 
     def __post_init__(self):
-        self.pit_status = PitStatus(self.pit_status)
-        self.driver_status = DriverStatus(self.driver_status)
-        self.result_status = ResultStatus(self.result_status)
+        self.pit_status = safe(PitStatus, self.pit_status)
+        self.driver_status = safe(DriverStatus, self.driver_status)
+        self.result_status = safe(ResultStatus, self.result_status)
         self.current_lap_invalid = bool(self.current_lap_invalid)
         self.pit_lane_timer_active = bool(self.pit_lane_timer_active)
         self.pit_stop_should_serve_pen = bool(self.pit_stop_should_serve_pen)

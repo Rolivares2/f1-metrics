@@ -1,8 +1,16 @@
 # constants.py
-from enum import Enum
+from enum import IntEnum
 
 
-class PacketId(Enum):
+def safe(enum, value):
+    """El enum si el código es conocido; si no, el número (el juego puede enviar valores nuevos)."""
+    try:
+        return enum(value)
+    except ValueError:
+        return value
+
+
+class PacketId(IntEnum):
     MOTION = 0
     SESSION = 1
     LAP_DATA = 2
@@ -21,7 +29,7 @@ class PacketId(Enum):
     LAP_POSITIONS = 15
 
 
-class SurfaceType(Enum):
+class SurfaceType(IntEnum):
     TARMAC = 0
     RUMBLE_STRIP = 1
     CONCRETE = 2
@@ -36,20 +44,20 @@ class SurfaceType(Enum):
     RIDGED = 11
 
 
-class TractionControl(Enum):
+class TractionControl(IntEnum):
     OFF = 0
     MEDIUM = 1
     FULL = 2
 
 
-class FuelMix(Enum):
+class FuelMix(IntEnum):
     LEAN = 0
     STANDARD = 1
     RICH = 2
     MAX = 3
 
 
-class ActualTyreCompound(Enum):
+class ActualTyreCompound(IntEnum):
     C5 = 16
     C4 = 17
     C3 = 18
@@ -61,7 +69,7 @@ class ActualTyreCompound(Enum):
     WET = 8
 
 
-class VisualTyreCompound(Enum):
+class VisualTyreCompound(IntEnum):
     SOFT = 16
     MEDIUM = 17
     HARD = 18
@@ -69,7 +77,7 @@ class VisualTyreCompound(Enum):
     WET = 8
 
 
-class FiaFlag(Enum):
+class FiaFlag(IntEnum):
     UNKNOWN = -1
     NONE = 0
     GREEN = 1
@@ -77,19 +85,19 @@ class FiaFlag(Enum):
     YELLOW = 3
 
 
-class ErsDeployMode(Enum):
+class ErsDeployMode(IntEnum):
     NONE = 0
     MEDIUM = 1
     HOTLAP = 2
     OVERTAKE = 3
 
-class PitStatus(Enum):
+class PitStatus(IntEnum):
     NONE = 0
     PITTING = 1
     IN_PIT_AREA = 2
 
 
-class DriverStatus(Enum):
+class DriverStatus(IntEnum):
     IN_GARAGE = 0
     FLYING_LAP = 1
     IN_LAP = 2
@@ -97,7 +105,7 @@ class DriverStatus(Enum):
     ON_TRACK = 4
 
 
-class ResultStatus(Enum):
+class ResultStatus(IntEnum):
     INVALID = 0
     INACTIVE = 1
     ACTIVE = 2
@@ -107,7 +115,7 @@ class ResultStatus(Enum):
     NOT_CLASSIFIED = 6
     RETIRED = 7
 
-class ResultReason(Enum):
+class ResultReason(IntEnum):
     INVALID = 0
     RETIRED = 1
     FINISHED = 2
@@ -120,7 +128,7 @@ class ResultReason(Enum):
     SESSION_SKIPPED = 9
     SESSION_SIMULATED = 10
 
-class Team(Enum):
+class Team(IntEnum):
     MERCEDES = 0
     FERRARI = 1
     RED_BULL_RACING = 2
@@ -135,7 +143,7 @@ class Team(Enum):
     F1_CUSTOM_TEAM = 104
 
 
-class Platform(Enum):
+class Platform(IntEnum):
     STEAM = 1
     PLAYSTATION = 3
     XBOX = 4
