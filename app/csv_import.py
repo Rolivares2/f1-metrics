@@ -92,5 +92,5 @@ def parse_session_csv(text):
     if not winner or not sum(r["points"] for r in results):
         session_type = "Otra"
     else:
-        session_type = "Sprint" if winner["points"] <= 10 else "Carrera"
+        session_type = "Sprint" if winner["points"] <= 8 else "Carrera"
     return {"results": results, "incidents": incidents, "type": session_type}

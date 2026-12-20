@@ -33,12 +33,20 @@ class Participant:
             return None
 
 
+MAX_CARS = 22
+
+
 def parse_participants(data: bytes) -> list:
-    num_active = data[HEADER_SIZE]
+    """Los 22 huecos, indexados por coche.
+
+    `numActiveCars` no sirve para recortar la lista: en multijugador o con mods hay coches
+    con índice mayor que ese número que sí corren (p. ej. 20 coches y numActiveCars = 18).
+    Los huecos vacíos llegan con equipo 255 y sin nombre.
+    """
     start = HEADER_SIZE + 1
     result = []
 
-    for i in range(num_active):
+    for i in range(MAX_CARS):
         v = _CAR.unpack_from(data, start + i * CAR_SIZE)
         colours = v[13:25]
         result.append(Participant(

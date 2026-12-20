@@ -3,7 +3,14 @@ from dataclasses import asdict
 from math import floor
 
 from constants import PacketId
-from app.names import (TEAMS, DRIVERS, TRACKS, PENALTIES, INFRINGEMENTS, RESULT_REASONS, camel, lookup)
+from app.names import (TEAMS, TEAMS_MOD_2009, DRIVERS, TRACKS, PENALTIES, INFRINGEMENTS, RESULT_REASONS, camel, lookup)
+from constants import Platform
+from parsers.participants import Participant
+
+# coche que el juego no describe: se muestra con un nombre genérico en vez de romper el guardado
+_EMPTY = Participant(ai_controlled=True, driver_id=255, network_id=0, team_id=255, my_team=False, race_number=0,
+                     nationality=0, name="", telemetry_public=False, show_online_names=False, tech_level=0,
+                     platform=Platform.UNKNOWN, livery_colours=[])
 
 MAX_CARS = 22
 TRACE_STEP_MS = 100  # ~10 muestras por segundo y coche
@@ -192,20 +199,29 @@ class SessionAccumulator:
 
     # ---------- datos derivados ----------
     def _participant(self, i):
-        return self.participants[i] if self.participants and i is not None and i < len(self.participants) else None
+        if self.participants and i is not None and 0 <= i < len(self.participants):
+            return self.participants[i]
+        return _EMPTY
 
     def driver_name(self, i):
+        if i is None:
+            return ""
         p = self._participant(i)
-        if not p:
-            return f"Coche {i + 1}" if i is not None else ""
-        if p.ai_controlled and p.driver_id in DRIVERS:
-            return DRIVERS[p.driver_id]
         name = " ".join(p.name.replace("\u00a0", " ").split())
-        return "Piloto" if not name or name == "Player" else name
+        if name == "Player":
+            name = ""
+        if p.ai_controlled and p.driver_id in DRIVERS:
+            full = DRIVERS[p.driver_id]
+            # la tabla solo vale si el nombre coincide: los mods reutilizan identificadores
+            if not name or name.upper() == full.rsplit(" ", 1)[-1]:
+                return full
+        return name or ("Piloto" if p is not _EMPTY else f"Coche {i + 1}")
 
     def team_name(self, i):
         p = self._participant(i)
-        return TEAMS.get(p.team_id, f"Equipo {p.team_id}") if p else ""
+        if p is _EMPTY:
+            return ""
+        return TEAMS.get(p.team_id) or TEAMS_MOD_2009.get(p.team_id) or f"Equipo {p.team_id}"
 
     @property
     def is_time_trial(self):

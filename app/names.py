@@ -6,6 +6,12 @@ TEAMS = {
     41: "F1 Generic", 104: "Equipo propio", 129: "Konnersport", 154: "APXGP",
 }
 
+# Mod de temporadas antiguas (Swofty): ids de equipo nuevos, deducidos de los pilotos de cada uno.
+TEAMS_MOD_2009 = {
+    10: "Ferrari", 11: "Force India", 12: "Toyota", 13: "Renault", 14: "McLaren",
+    15: "Brawn GP", 16: "Red Bull", 17: "BMW Sauber", 18: "Toro Rosso", 19: "Williams",
+}
+
 _DRIVERS = (
     "0:Carlos Sainz|2:Daniel Ricciardo|3:Fernando Alonso|4:Felipe Massa|7:Lewis Hamilton|9:Max Verstappen|"
     "10:Nico Hülkenberg|11:Kevin Magnussen|14:Sergio Pérez|15:Valtteri Bottas|17:Esteban Ocon|19:Lance Stroll|"

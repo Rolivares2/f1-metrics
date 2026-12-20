@@ -122,6 +122,8 @@ class TelemetryService:
         with self.lock:
             last = self.stats["lastPacketAt"]
             idle = IDLE_CLOSE_S * (15 if self.acc and self.acc.is_time_trial else 1)
+            if self.capture:
+                self.capture.flush()  # Z_SYNC_FLUSH: lo escrito sobrevive aunque el proceso muera
             if last and self.capture and time.time() - last / 1000 > idle:
                 self.flush()
                 self._close_capture()
