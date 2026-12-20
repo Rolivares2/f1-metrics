@@ -1,31 +1,36 @@
-# f1-metrics
-A free and open-source app to visualize real-time telemetry from F1 25, decoded from the game's UDP output.
-## How it works
-F1 25 broadcast telemetry over UDP. Each packet is a packed, little-endian C struct. This project receives those packets, decodes them with Python's `struct` module, and turns them into readable Python objects. A React web app is meant to visualize that data.
+# F1 Metrics
+
+App local para llevar tus campeonatos de F1 25: captura la telemetría UDP del juego (o importa sus CSV) y muestra clasificaciones, sesiones, vueltas y análisis.
+
+## Puesta en marcha
+
+Requiere Python 3.12+, Node 22+ (interfaz) y Rust (companion).
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+cd web\my-app; npm ci; npm run build; cd ..\..
+cargo build --release --manifest-path companion\Cargo.toml
+copy companion\target\release\F1Metrics.exe .
 ```
-F1 25 --UDP--> Python backend ------> Web app (React)
-               receiver                (visualization)
-               parser_handler
-               parsers
-```
-## Supported packets
-This is the initial list, the rest of the packets are WIP.
 
-| Id | Packet | Status |
-|----|--------|--------|
-| 2 | Lap Data | Done |
-| 4 | Participants | Done |
-| 5 | Car Setups | Done |
-| 6 | Car Telemetry | Done |
-| 7 | Car Status | Done |
-| 8 | Final Classification | Done |
+Abre **F1Metrics.exe**: arranca el servidor, indica si llegan paquetes del juego y tiene un botón para abrir <http://localhost:3000>. Al cerrarlo, se detiene todo. Sin el companion: `.venv\Scripts\python main.py`.
 
-## Game setup
-In F1 25, go to **Settings > Telemetry Settings** and set:
-| Option | Value |
-|--------|-------|
-| UDP Telemetry | On |
-| UDP Format | 2025 |
+En F1 25, **Ajustes → Configuración de telemetría**: UDP activada, **formato 2025**, IP `127.0.0.1` (o la de este PC si juegas en otro equipo), puerto `20777`.
 
-## License
-This project is licensed under the [GNU General Public License v3.0](LICENSE)
+## Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `receiver.py`, `parser_handler.py`, `constants.py`, `parsers/` | Recepción UDP y decodificación de los 16 paquetes |
+| `app/` | Acumulador de sesiones, SQLite, clasificación y API (FastAPI) |
+| `web/my-app/` | Interfaz en React + TypeScript, con gráficos Recharts |
+| `web/legacy/` | Interfaz anterior en JavaScript (solo si no se ha compilado React) |
+| `companion/` | App de escritorio en Rust (Win32) |
+| `tests/` | `pytest` |
+
+## Datos y privacidad
+
+La base de datos y las grabaciones quedan en `data/`, excluida de git. No subas CSV reales: llevan apodos de otros jugadores.
+
+La web solo escucha en `127.0.0.1`. El puerto UDP escucha en la red local para recibir desde una consola.
