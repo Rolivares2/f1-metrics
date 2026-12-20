@@ -53,6 +53,16 @@ TRACKS = {
     41: ("GP de los Países Bajos (inverso)", "Zandvoort"),
 }
 
+# Los mods (p. ej. Swofty) envían trackId = -1; la longitud de la pista permite reconocer las conocidas.
+TRACKS_BY_LENGTH = {5551: ("GP de Malasia", "Sepang")}
+
+
+def track_for(track_id, length):
+    if track_id in TRACKS:
+        return TRACKS[track_id]
+    return TRACKS_BY_LENGTH.get(length, (f"Circuito {track_id}" if track_id >= 0 else "Circuito desconocido", ""))
+
+
 PENALTIES = [
     "Drive through", "Stop & Go", "Sanción en parrilla", "Recordatorio", "Penalización de tiempo", "Aviso",
     "Descalificación", "Fuera de la vuelta de formación", "Aparcado demasiado tiempo", "Normativa de neumáticos",

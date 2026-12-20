@@ -25,12 +25,15 @@ def main():
     parser.add_argument("grabacion", type=Path)
     parser.add_argument("--puntos", default="10,8,6,5,4,3,2,1", help="reparto por posición (por defecto, el de 2009)")
     parser.add_argument("--db", type=Path, default=Path("data/f1.db"))
+    parser.add_argument("--gp", help="nombre de la pista, si el juego no la identifica")
     parser.add_argument("--guardar", action="store_true")
     args = parser.parse_args()
 
     points = [int(p) for p in args.puntos.split(",")]
     acc = recover(args.grabacion, points)
     record = apply_times(acc.finalize(), acc)
+    if args.gp:
+        record["gp"] = args.gp
 
     print(f"{record['gp']} · {record['type']} · {record['session']['totalLaps']} vueltas")
     for r in record["results"]:
@@ -39,7 +42,7 @@ def main():
         print("\nSimulación: no se ha guardado nada. Añade --guardar para guardarla.")
         return
 
-    backup = args.db.with_name(f"{args.db.stem}-copia-antes-de-recuperar.db")
+    backup = args.db.with_name(f"{args.db.stem}-copia-{datetime.now():%Y%m%d-%H%M%S}.db")
     with sqlite3.connect(args.db) as source, sqlite3.connect(backup) as target:
         source.backup(target)
     print(f"\nCopia de seguridad: {backup}")

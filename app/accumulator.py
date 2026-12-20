@@ -3,7 +3,7 @@ from dataclasses import asdict
 from math import floor
 
 from constants import PacketId
-from app.names import (TEAMS, TEAMS_MOD_2009, DRIVERS, TRACKS, PENALTIES, INFRINGEMENTS, RESULT_REASONS, camel, lookup)
+from app.names import (TEAMS, TEAMS_MOD_2009, DRIVERS, track_for, PENALTIES, INFRINGEMENTS, RESULT_REASONS, camel, lookup)
 from constants import Platform
 from parsers.participants import Participant
 
@@ -340,7 +340,7 @@ class SessionAccumulator:
 
     def finalize(self):
         s = self.session
-        gp, circuit = TRACKS.get(s.track_id, (f"Circuito {s.track_id}", ""))
+        gp, circuit = track_for(s.track_id, s.track_length)
         results = self.results()
         by_car = dict(self.entries())
         drivers = []
@@ -391,7 +391,7 @@ class SessionAccumulator:
         recent = [e for e in self.events if e["code"] in shown][-6:][::-1]
         return {
             "uid": self.uid,
-            "session": {"gp": TRACKS.get(s.track_id, ("Circuito desconocido",))[0], "sessionType": s.session_type,
+            "session": {"gp": track_for(s.track_id, s.track_length)[0], "sessionType": s.session_type,
                         "totalLaps": s.total_laps, "weather": s.weather, "trackTemp": s.track_temperature,
                         "airTemp": s.air_temperature, "safetyCar": s.safety_car_status, "timeLeft": s.session_time_left} if s else None,
             "cars": cars,

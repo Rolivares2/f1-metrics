@@ -118,3 +118,10 @@ def test_coches_con_indice_mayor_que_los_activos_y_mods_con_ids_propios():
 def test_el_sprint_se_distingue_de_una_carrera_con_los_puntos_de_2009():
     text = FIXTURE.read_text(encoding="utf-8").replace('"25","IA"', '"10","IA"', 1)
     assert parse_session_csv(text)["type"] == "Carrera"
+
+
+def test_pista_desconocida_de_un_mod_se_reconoce_por_su_longitud():
+    from app.names import track_for
+    assert track_for(5, 3337)[0] == "GP de Mónaco"
+    assert track_for(-1, 5551) == ("GP de Malasia", "Sepang")
+    assert track_for(-1, 1234)[0] == "Circuito desconocido"
