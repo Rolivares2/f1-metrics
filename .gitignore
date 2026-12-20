@@ -230,3 +230,6 @@ node_modules/
 # Companion en Rust
 companion/target/
 F1Metrics.exe
+
+# La interfaz tiene su propia carpeta src/lib (no es la "lib/" de Python)
+!web/my-app/src/lib/
