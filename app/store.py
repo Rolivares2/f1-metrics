@@ -63,7 +63,7 @@ class TelemetryStore:
         name = repo.get_round(open_round)["name"]
         return open_round if not name or name == record["gp"] else repo.create_round(season_id)
 
-    def save(self, record):
+    def save(self, record, played_at=None):
         repo = self.repo
         with repo.tx():
             if repo.get("SELECT 1 AS x FROM telemetry_sessions WHERE uid = ?", record["uid"]):
@@ -76,7 +76,7 @@ class TelemetryStore:
             else:
                 inserted = repo.insert_session(
                     season_id, record["type"], f"udp:{record['uid']}", "Telemetría UDP",
-                    datetime.now().isoformat(timespec="seconds"), record["results"], record["incidents"],
+                    played_at or datetime.now().isoformat(timespec="seconds"), record["results"], record["incidents"],
                     self._round_for(season_id, record))
                 session_id, round_id = inserted["sessionId"], inserted["roundId"]
             current = repo.get_round(round_id)
