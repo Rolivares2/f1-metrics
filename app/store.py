@@ -5,6 +5,7 @@ import unicodedata
 from datetime import datetime
 
 from app.accumulator import TRACE_FIELDS, trace_columns
+from app.points import points_for
 from app.names import PENALTIES, INFRINGEMENTS, lookup
 
 
@@ -122,7 +123,7 @@ class TelemetryStore:
 
     def detail(self, sid):
         repo = self.repo
-        t = repo.get("SELECT t.*, s.type, s.played_at AS playedAt, r.number AS round, r.name AS roundName FROM telemetry_sessions t "
+        t = repo.get("SELECT t.*, s.type, s.played_at AS playedAt, r.number AS round, r.name AS roundName, r.season_id AS seasonId FROM telemetry_sessions t "
                      "JOIN sessions s ON s.id = t.session_id JOIN rounds r ON r.id = s.round_id WHERE t.session_id = ?", sid)
         if not t:
             return None
@@ -134,8 +135,11 @@ class TelemetryStore:
             "WHERE p.session_id = ? ORDER BY c.position", sid)
         aliases = {a["f"]: a["t"] for a in repo.all(
             "SELECT a.alias_from AS f, a.alias_to AS t FROM aliases a JOIN sessions s ON s.season_id = a.season_id WHERE s.id = ?", sid)}
+        system = repo.points_system(t["seasonId"])
         for d in drivers:
             d["driver"] = aliases.get(d["driver"], d["driver"])
+            # status 3 = terminó la carrera
+            d["points"] = points_for(system, t["type"], d["position"], d["status"] == 3, d["points"])
 
         events = repo.all("SELECT session_time AS time, lap, code, car_index AS car, other_index AS other, data FROM t_events "
                           "WHERE session_id = ? ORDER BY session_time, id", sid)

@@ -1,5 +1,6 @@
 """SQLite: campeonato (temporadas, rondas, sesiones, resultados) y telemetría."""
 import hashlib
+from app.points import GAME, points_for
 import json
 import sqlite3
 import threading
@@ -120,11 +121,15 @@ class Repo:
     def set_setting(self, key, value):
         self.run("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", key, str(value))
 
+    def points_system(self, season_id):
+        return self.setting(f"points:{season_id}", GAME)
+
     def list_seasons(self):
         return self.all("""
             SELECT s.id, s.name, s.created_at AS createdAt,
               (SELECT COUNT(*) FROM rounds r WHERE r.season_id = s.id AND r.number > 0) AS rounds,
-              EXISTS (SELECT 1 FROM settings x WHERE x.key = 'finished:' || s.id AND x.value = '1') AS finished
+              EXISTS (SELECT 1 FROM settings x WHERE x.key = 'finished:' || s.id AND x.value = '1') AS finished,
+              COALESCE((SELECT x.value FROM settings x WHERE x.key = 'points:' || s.id), 'game') AS pointsSystem
             FROM seasons s ORDER BY s.id DESC""")
 
     def create_season(self, name):
@@ -157,8 +162,11 @@ class Repo:
                 FROM incidents i JOIN sessions s ON s.id = i.session_id WHERE s.season_id = ? ORDER BY i.id""", season_id)
             aliases = self.all("SELECT alias_from AS f, alias_to AS t FROM aliases WHERE season_id = ?", season_id)
 
+        system = self.points_system(season_id)
+        season["pointsSystem"] = system
         by_session = {s["id"]: {**s, "results": [], "incidents": []} for s in sessions}
         for r in results:
+            r = {**r, "points": points_for(system, by_session[r["sessionId"]]["type"], r["pos"], r["status"] == "FIN", r["points"])}
             by_session[r["sessionId"]]["results"].append({**r, "human": bool(r["human"])})
         for i in incidents:
             by_session[i["sessionId"]]["incidents"].append(i)

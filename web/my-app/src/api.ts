@@ -15,7 +15,7 @@ export const api = {
   seasons: () => req<Season[]>('GET', '/api/seasons'),
   season: (id: number) => req<SeasonData>('GET', `/api/seasons/${id}`),
   createSeason: (name: string) => req<{ id: number }>('POST', '/api/seasons', { name }),
-  updateSeason: (id: number, patch: { name?: string; finished?: boolean }) => req('PATCH', `/api/seasons/${id}`, patch),
+  updateSeason: (id: number, patch: { name?: string; finished?: boolean; pointsSystem?: string }) => req('PATCH', `/api/seasons/${id}`, patch),
   deleteSeason: (id: number) => req('DELETE', `/api/seasons/${id}`),
   importCsv: (id: number, payload: { filename: string; lastModified: number; content: string }) =>
     req<{ status: string; type?: string; roundNumber?: number; message?: string }>('POST', `/api/seasons/${id}/import`, payload),

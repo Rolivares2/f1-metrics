@@ -9,6 +9,7 @@ from parsers.header import HEADER_SIZE
 from app.accumulator import SessionAccumulator, trace_columns
 from app.csv_import import date_from_filename, lap_to_ms, parse_session_csv
 from app.db import Repo, hash_text
+from app.points import points_for
 from app.standings import build_standings
 from app.store import TelemetryStore
 from app.telemetry import TelemetryService
@@ -145,3 +146,34 @@ def test_las_trazas_guardan_la_altura_y_las_antiguas_siguen_leyéndose():
     assert names[-1] == "y" and saved[-1] == 23.4
     assert saved[names.index("x")] == 410.3 and saved[names.index("z")] == -88.1
     assert trace_columns(11)[-1] == "z"                  # las trazas anteriores no tienen altura
+
+
+def test_una_temporada_puede_puntuar_con_el_reglamento_de_2009_y_volver_atras():
+    repo = Repo(":memory:")
+    season = repo.create_season("2009")
+    service = TelemetryService(TelemetryStore(repo), save_delay=999)
+    session = struct.pack("<BbbBHBb", 0, 30, 22, 5, 3300, 15, 5)
+    people = bytes([2]) + b"".join(
+        struct.pack("<7B32s2BHBB12B", 1, driver, 0, team, 0, number, 1, name, 1, 0, 0, 1, 0, *[0] * 12)
+        for driver, team, number, name in ((54, 8, 4, b"NORRIS"), (9, 2, 1, b"VERSTAPPEN")))
+    final = bytes([2]) + b"".join(
+        struct.pack("<7BIdBBB24B", pos, 5, pos, points, 0, 3, 2, 80000 + pos, 400.0 + pos, 0, 0, 0, *[0] * 24)
+        for pos, points in ((1, 25), (2, 18)))
+    service.handle(packet(PacketId.SESSION, session, uid=11))
+    service.handle(packet(PacketId.PARTICIPANTS, people, uid=11))
+    service.handle(packet(PacketId.FINAL_CLASSIFICATION, final, uid=11))
+    service.flush()
+
+    def points():
+        return [r["points"] for r in repo.season_data(season)["rounds"][0]["sessions"][0]["results"]]
+
+    assert points() == [25, 18]
+    repo.set_setting(f"points:{season}", "f1-2009")
+    assert points() == [10, 8]
+    assert repo.list_seasons()[0]["pointsSystem"] == "f1-2009"
+    repo.set_setting(f"points:{season}", "game")
+    assert points() == [25, 18]
+
+    assert points_for("f1-2009", "Carrera", 9, True, 2) == 0        # en 2009 puntúan ocho
+    assert points_for("f1-2009", "Carrera", 3, False, 0) == 0       # abandono
+    assert points_for("f1-2009", "Sprint", 1, True, 8) == 8         # el sprint no se toca
