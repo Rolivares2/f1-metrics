@@ -48,7 +48,7 @@
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme=light]) {
     --bg: #000000;
     --card: #1C1C1E;
     --fill: rgba(120, 120, 128, .16);
@@ -83,6 +83,42 @@
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2398989D' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
   }
 }
+:root[data-theme=dark] {
+  --bg: #000000;
+  --card: #1C1C1E;
+  --fill: rgba(120, 120, 128, .16);
+  --fill-2: rgba(120, 120, 128, .28);
+  --label: #F5F5F7;
+  --secondary: #98989D;
+  --tertiary: #636366;
+  --hairline: rgba(255, 255, 255, .12);
+  --accent: #FF4438;
+  --accent-hover: #FF6B61;
+  --accent-soft: rgba(255, 68, 56, .18);
+  --on-accent: #FFFFFF;
+  --good: #30D158;
+  --bad: #FF453A;
+  --amber: #FF9F0A;
+  --glass: rgba(0, 0, 0, .66);
+  --popover: rgba(44, 44, 46, .88);
+  --hero: #2C2C2E;
+  --asphalt: #8E8E93;
+  --switch-off: rgba(120, 120, 128, .4);
+  --c-dashboard: #FF4438; --c-temporadas: #FFD60A; --c-sesiones: #30D158;
+  --c-vueltas: #BF5AF2; --c-analisis: #2997FF; --c-conexion: #40D0D0;
+  --gold-text: #FFD60A; --silver-text: #C7C7CC; --bronze-text: #E0A070;
+  --sec-best: #BF5AF2;
+  --sec-own: #30D158;
+  --sec-other: #FFD60A;
+  --gold: rgba(255, 214, 10, .2);
+  --silver: rgba(174, 174, 178, .22);
+  --bronze: rgba(205, 127, 50, .3);
+  --shadow-1: 0 0 0 .5px var(--hairline);
+  --shadow-2: 0 4px 18px rgba(0, 0, 0, .5), 0 0 0 .5px var(--hairline);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2398989D' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; }
