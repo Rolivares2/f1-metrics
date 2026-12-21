@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84" role="img" aria-labelledby="t">
+  <title id="t">F1 Metrics</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A2E38"/><stop offset=".5" stop-color="#14161C"/><stop offset="1" stop-color="#07080B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".62" cy=".5" r=".62">
+      <stop offset="0" stop-color="#E10600" stop-opacity=".34"/><stop offset="1" stop-color="#E10600" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="barRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF2A1F"/><stop offset="1" stop-color="#E10600" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".42" stop-color="#EEF0F4"/><stop offset=".78" stop-color="#B3B9C5"/><stop offset="1" stop-color="#7F8593"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/>
+    </linearGradient>
+    <linearGradient id="carbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A505E"/><stop offset=".5" stop-color="#1D2027"/><stop offset="1" stop-color="#0B0C10"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF3B2F"/><stop offset="1" stop-color="#B80500"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7F9FC"/><stop offset=".5" stop-color="#8F96A4"/><stop offset="1" stop-color="#D8DCE4"/>
+    </linearGradient>
+    <radialGradient id="tyre" cx=".5" cy=".5" r=".5" fx=".38" fy=".3">
+      <stop offset="0" stop-color="#2E323B"/><stop offset=".7" stop-color="#17191F"/><stop offset=".92" stop-color="#0C0D10"/><stop offset="1" stop-color="#050506"/>
+    </radialGradient>
+    <radialGradient id="helmet" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#FFF3A6"/><stop offset=".55" stop-color="#FFD60A"/><stop offset="1" stop-color="#C79A00"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation=".7"/></filter>
+    <clipPath id="clip"><rect width="84" height="84" rx="18"/></clipPath>
+    <g id="wheel">
+      <circle r="10" fill="url(#tyre)"/>
+      <circle r="10" fill="none" stroke="#000" stroke-width=".9" opacity=".7"/>
+      <path d="M-7.7-4.6A9 9 0 0 1-2.2-8.6" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".2"/>
+      <circle r="8.2" fill="none" stroke="#E10600" stroke-width=".7" opacity=".9"/>
+      <circle r="6.2" fill="#0C0D10"/>
+      <circle r="5.6" fill="url(#rim)"/>
+      <circle r="3.9" fill="#1B1E25"/>
+      <g stroke="#C4C9D4" stroke-width="1" stroke-linecap="round">
+        <path d="M0-1.2V-3.7M1.14-.37 3.52-1.14M.71.97 2.18 2.99M-.71.97-2.18 2.99M-1.14-.37-3.52-1.14"/>
+      </g>
+      <circle r="1.4" fill="#E10600"/>
+      <circle r="1.4" fill="none" stroke="#fff" stroke-width=".3" opacity=".55"/>
+    </g>
+  </defs>
+
+  <g clip-path="url(#clip)">
+    <rect width="84" height="84" fill="url(#tile)"/>
+    <rect width="84" height="84" fill="url(#glow)"/>
+    <rect y="56" width="84" height="28" fill="url(#floor)"/>
+    <rect width="84" height="84" rx="17.5" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>
+
+    <g transform="translate(0 -8)">
+      <!-- datos: barras y línea de telemetría bajo el coche -->
+      <g>
+        <rect x="14" y="68" width="2.5" height="8" rx="1" fill="url(#bar)" opacity=".5"/>
+        <rect x="22" y="64" width="2.5" height="12" rx="1" fill="url(#barRed)" opacity=".8"/>
+        <rect x="30" y="61" width="2.5" height="15" rx="1" fill="url(#bar)" opacity=".7"/>
+        <rect x="38" y="65" width="2.5" height="11" rx="1" fill="url(#barRed)"/>
+        <rect x="46" y="59" width="2.5" height="17" rx="1" fill="url(#bar)"/>
+        <rect x="54" y="63" width="2.5" height="13" rx="1" fill="url(#barRed)"/>
+        <rect x="62" y="68" width="2.5" height="8" rx="1" fill="url(#bar)" opacity=".5"/>
+      </g>
+      <path d="M6 64H16L24 58.5 33 65 43 56.5 54 62 62 59.5H76" fill="none" stroke="#E10600" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".55" filter="url(#blur)"/>
+      <path d="M6 64H16L24 58.5 33 65 43 56.5 54 62 62 59.5H76" fill="none" stroke="#FF3B2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- sombra sobre el suelo -->
+      <ellipse cx="42" cy="53.6" rx="37.5" ry="2" fill="#000" opacity=".65" filter="url(#soft)"/>
+
+      <!-- alerón trasero -->
+      <path d="M7.6 35.6H17.4L18.6 46.4H12.8z" fill="url(#carbon)" stroke="#5A6070" stroke-width=".3"/>
+      <rect x="6" y="34.8" width="13.4" height="2.1" rx="1" fill="url(#carbon)" stroke="#5A6070" stroke-width=".3"/>
+      <rect x="7" y="38.4" width="11.2" height="1.5" rx=".75" fill="url(#red)"/>
+      <rect x="12.8" y="44.6" width="2.6" height="5" fill="#15171C"/>
+
+      <!-- suspensiones -->
+      <path d="M20 47 26 44.6M20 47 27.5 47.6M59 47.4 51 45.2M59 47.4 50 47.2" stroke="#1B1E25" stroke-width=".9" stroke-linecap="round"/>
+
+      <!-- carrocería -->
+      <path id="body" d="M14 51.6 13.4 47.5C13.4 46 14.8 45.4 16.5 45L29 41.6C31 41 32 39.6 32.8 38.4L33.6 37.6C34 37.2 34.6 37 35.4 37H38.6C39.4 37 39.9 37.4 40.1 38.1L41.4 42.2C41.6 42.9 42.2 43.2 43 43.3L52 44.3C58 45 66 47.2 74 49.4C75.4 49.8 75.8 50.4 75.4 51L74.8 51.8C74.3 52.1 73.6 52.1 73 52.1L60 51.9 22 52.1z" fill="url(#paint)"/>
+      <path d="M14 51.6 13.4 47.5C13.4 46 14.8 45.4 16.5 45L29 41.6C31 41 32 39.6 32.8 38.4L33.6 37.6C34 37.2 34.6 37 35.4 37H38.6C39.4 37 39.9 37.4 40.1 38.1L41.4 42.2C41.6 42.9 42.2 43.2 43 43.3L52 44.3C58 45 66 47.2 74 49.4C75.4 49.8 75.8 50.4 75.4 51L74.8 51.8C74.3 52.1 73.6 52.1 73 52.1L60 51.9 22 52.1z" fill="url(#shade)"/>
+      <!-- librea -->
+      <path d="M23 49.8C34 46.6 48 46.9 66 50.3V51.2C48 48.6 34 48.5 22.6 51.2z" fill="url(#red)"/>
+      <!-- brillos -->
+      <path d="M16.4 45.5 29 42C31 41.4 32 40 32.8 38.8" fill="none" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".9"/>
+      <path d="M44 44.8C52 45.4 62 47.4 71 49.6" fill="none" stroke="#fff" stroke-width=".6" stroke-linecap="round" opacity=".65"/>
+      <!-- tomas de aire y suelo -->
+      <ellipse cx="36.4" cy="39.2" rx="1.7" ry="1.25" fill="#0E1014"/>
+      <path d="M47.2 46C48.8 45.8 50 46.8 50 48.9 48.4 48.9 47.2 47.9 47.2 46z" fill="#0E1014"/>
+      <path d="M22 52.2 60 52.2 73.4 52.3" fill="none" stroke="#05060A" stroke-width="1"/>
+
+      <!-- cabina: halo y casco -->
+      <ellipse cx="46.2" cy="43.4" rx="5.3" ry="1.4" fill="#0D0F13"/>
+      <circle cx="45.8" cy="41.7" r="2.5" fill="url(#helmet)"/>
+      <path d="M44.1 40.8A2.2 2.2 0 0 1 46.2 39.7" fill="none" stroke="#fff" stroke-width=".5" stroke-linecap="round" opacity=".8"/>
+      <path d="M41.2 43.3C41.8 38.5 48 37.4 52.3 42.8" fill="none" stroke="#1A1D24" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M41.9 42.2C43.4 39.4 48 38.9 51.2 41.9" fill="none" stroke="#9AA0AD" stroke-width=".3" stroke-linecap="round" opacity=".8"/>
+
+      <!-- alerón delantero -->
+      <path d="M59.4 50.8H79V52.5C79 53.1 78.6 53.5 78 53.5H60.2C59.4 53.5 59 53.1 59 52.5z" fill="url(#carbon)" stroke="#5A6070" stroke-width=".3"/>
+      <rect x="76.4" y="47.8" width="2.8" height="5.8" rx=".9" fill="url(#carbon)" stroke="#5A6070" stroke-width=".3"/>
+      <rect x="76.7" y="49.2" width="2.2" height=".9" fill="url(#red)"/>
+
+      <!-- ruedas -->
+      <use href="#wheel" transform="translate(20 47) scale(.62)"/>
+      <use href="#wheel" transform="translate(59 47.4) scale(.57)"/>
+    </g>
+  </g>
+</svg>
