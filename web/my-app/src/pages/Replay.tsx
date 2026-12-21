@@ -1,8 +1,11 @@
 // Repetición de una vuelta: el tiempo avanza y se ve dónde va cada coche sobre la pista.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { at, atTime, deltaSeries, fmtDelta, heatSegments, lossZones, mountTrackMap, type MapHandle, type TracePoint } from '../lib/trackmap.js'
 import { Chart, Icon, Section, Segmented } from '../components'
 import type { Series } from '../charts'
+
+// Three.js pesa bastante: solo se descarga al abrir la vista 3D
+const Replay3D = lazy(() => import('./Replay3D'))
 
 export type ReplayLap = { name: string; color: string; points: TracePoint[] }
 
@@ -17,6 +20,7 @@ export function Replay({ laps, sector2, sector3 }: { laps: ReplayLap[]; sector2:
   const [t, setT] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState('1')
+  const [view, setView] = useState<'2d' | '3d'>('2d')
   const clockRef = useRef(0)
   const mapRef = useRef<HTMLDivElement>(null)
   const map = useRef<MapHandle | null>(null)
@@ -31,12 +35,12 @@ export function Replay({ laps, sector2, sector3 }: { laps: ReplayLap[]; sector2:
 
   useEffect(() => {
     const el = mapRef.current
-    if (!el) return
+    if (!el || view !== '2d') return
     map.current = mountTrackMap(el, laps, { replay: true, heat, sector2, sector3 })
     return () => { map.current = null }
-  }, [laps, heat, sector2, sector3])
+  }, [laps, heat, sector2, sector3, view])
 
-  useEffect(() => { map.current?.setCars(laps.map((l) => atTime(l.points, t))) }, [t, laps, heat])
+  useEffect(() => { map.current?.setCars(laps.map((l) => atTime(l.points, t))) }, [t, laps, heat, view])
 
   useEffect(() => {
     if (!playing) return
@@ -70,8 +74,11 @@ export function Replay({ laps, sector2, sector3 }: { laps: ReplayLap[]; sector2:
 
   return (
     <>
-      <Section title="Repetición" hint="Pulsa Play: el tiempo de la vuelta avanza y verás a los dos coches sobre la pista. El trazado se pinta de rojo donde pierdes tiempo y de verde donde lo ganas.">
-        <div ref={mapRef} />
+      <Section title="Repetición" hint="Pulsa Play: el tiempo de la vuelta avanza y verás a los dos coches como dos puntos sobre su trazada. En el mapa 2D el trazado se pinta de rojo donde pierdes tiempo y de verde donde lo ganas.">
+        <div className="toolbar"><Segmented<'2d' | '3d'> value={view} onChange={setView} options={[['2d', 'Mapa 2D'], ['3d', 'Vista 3D']]} /></div>
+        {view === '2d'
+          ? <div ref={mapRef} />
+          : <Suspense fallback={<div className="empty">Cargando la vista 3D…</div>}><Replay3D laps={laps} t={t} /></Suspense>}
         <div className="replay-bar">
           <button className="btn primary" type="button" onClick={toggle} aria-label={playing ? 'Pausa' : 'Play'}>
             <Icon name={playing ? 'pause' : 'play'} />{playing ? 'Pausa' : 'Play'}
