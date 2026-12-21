@@ -53,7 +53,7 @@ export function SessionDetail({ id }: { id: number }) {
     return (
       <>
         <div className="facts">
-          <Fact title="Posición final" value={mine.status === 'FIN' ? `${mine.pos}º` : mine.status} note={mine.grid ? `Salida ${mine.grid}º${gain ? `, ${gain > 0 ? 'ganaste' : 'perdiste'} ${Math.abs(gain)}` : ''}` : `de ${s!.results.length}`} />
+          <Fact title="Posición final" value={mine.status !== 'FIN' ? mine.status : s!.type === 'Clasificación' && mine.pos === 1 ? 'Pole' : `${mine.pos}º`} note={mine.grid ? `Salida ${mine.grid}º${gain ? `, ${gain > 0 ? 'ganaste' : 'perdiste'} ${Math.abs(gain)}` : ''}` : `de ${s!.results.length}`} />
           <Fact title="Puntos" value={points ? mine.points : '–'} note={points ? '' : 'Esta sesión no puntúa'} />
           <Fact title="Vueltas" value={tel ? myLaps.length : '–'} note={tel ? (tel.session.totalLaps > 1 ? `de ${tel.session.totalLaps}` : '') : 'El CSV no lo incluye'} />
           <Fact title="Mejor vuelta" value={mine.best || '–'} note={gap} />

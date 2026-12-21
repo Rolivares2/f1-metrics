@@ -14,6 +14,10 @@ export function NoSeason() {
   )
 }
 
+/** Quién fue primero, dicho como corresponde a cada tipo de sesión. */
+const leaderText = (type: string, driver: string) =>
+  type === 'Clasificación' ? `pole de ${driver}` : type === 'Carrera' || type === 'Sprint' ? `ganó ${driver}` : `el más rápido, ${driver}`
+
 export function Dashboard() {
   const { data } = useApp()
   if (!data) return <NoSeason />
@@ -51,7 +55,7 @@ export function Dashboard() {
               const win = s.results.find((r) => r.pos === 1)
               return (
                 <li key={s.id}>
-                  <div><b><Flag name={s.round.name} />{roundName(s.round)}</b><span>{s.type}{win ? ` · ganó ${win.driver}` : ''}</span></div>
+                  <div><b><Flag name={s.round.name} />{roundName(s.round)}</b><span>{s.type}{win ? ` · ${leaderText(s.type, win.driver)}` : ''}</span></div>
                   <a className="link" href={`#sesiones/${s.id}`}>Ver</a>
                 </li>
               )
