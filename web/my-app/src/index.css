@@ -532,3 +532,29 @@ body[data-section=sesiones] #drop, body[data-section=sesiones] #import-log { ord
   .bar-row { grid-template-columns: 100px 1fr 72px; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- Repetición de la vuelta ---------- */
+.trackmap .heat { stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round; }
+.trackmap .heat.loss { stroke: var(--bad); }
+.trackmap .heat.gain { stroke: var(--good); }
+.trackmap .heat.even { stroke: var(--tertiary); opacity: .45 !important; }
+.replay-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+.replay-bar .btn { min-width: 104px; }
+.replay-time { flex: 1; min-width: 160px; }
+.replay-clock { min-width: 150px; font-variant-numeric: tabular-nums; font-weight: 500; }
+.replay-live { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.live-car, .live-gap { display: grid; gap: 6px; background: var(--fill); border-radius: 14px; padding: 14px 16px; }
+.live-car { box-shadow: inset 4px 0 0 var(--c); }
+.live-car .speed { font: 600 28px/1.1 var(--display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.live-car .speed small { font: 400 12px var(--font); color: var(--secondary); letter-spacing: 0; }
+.pedal { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 8px; }
+.pedal small { color: var(--secondary); font-size: 12px; }
+.pedal i { display: block; height: 6px; border-radius: 3px; background: var(--good); transition: width .06s linear; }
+.pedal.brake i { background: var(--bad); }
+.live-gap small { color: var(--secondary); }
+.live-gap b { font: 600 22px/1.2 var(--display); }
+.live-gap.up b { color: var(--good); }
+.live-gap.down b { color: var(--bad); }
+.live-gap span { color: var(--secondary); font-size: 13px; }
+.loss-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.loss-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; background: var(--fill); border-radius: 12px; }
