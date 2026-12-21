@@ -161,14 +161,18 @@ export default function App() {
               <select id="season-select" value={seasonId ?? ''} disabled={seasonId === null} onChange={(e) => state.setSeasonId(+e.target.value)}>
                 {seasons.length ? seasons.map((s) => <option key={s.id} value={s.id}>{s.name}</option>) : <option value="">Aún no hay ninguna</option>}
               </select>
-              <div className="segmented theme-switch" role="group" aria-label="Tema">
-                {THEMES.map(([id, label, icon]) => (
-                  <button key={id} className={theme === id ? 'on' : ''} aria-pressed={theme === id} aria-label={label} title={label}
-                    onClick={() => { setTheme(id); save('theme', id) }}>
+              {(() => {
+                // un solo botón que recorre claro → oscuro → sistema
+                const at = THEMES.findIndex(([id]) => id === theme)
+                const [, label, icon] = THEMES[at]
+                const [nextId, nextLabel] = THEMES[(at + 1) % THEMES.length]
+                return (
+                  <button className="icon-button" aria-label={`Tema: ${label}. Pulsa para cambiar a ${nextLabel}`} title={`Tema: ${label} (pulsa para ${nextLabel})`}
+                    onClick={() => { setTheme(nextId); save('theme', nextId) }}>
                     <Icon name={icon} />
                   </button>
-                ))}
-              </div>
+                )
+              })()}
             </div>
           </header>
           <div className="layout">
