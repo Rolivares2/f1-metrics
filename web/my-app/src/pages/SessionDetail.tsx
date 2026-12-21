@@ -53,7 +53,7 @@ export function SessionDetail({ id }: { id: number }) {
     return (
       <>
         <div className="facts">
-          <Fact title="Posición final" value={mine.status === 'FIN' ? `${mine.pos}º` : mine.status} note={mine.grid ? `Salida ${mine.grid}º${gain ? `, ${gain > 0 ? 'ganaste' : 'perdiste'} ${Math.abs(gain)}` : ''}` : `de ${s!.results.length}`} />
+          <Fact title="Posición final" value={mine.status !== 'FIN' ? mine.status : s!.type === 'Clasificación' && mine.pos === 1 ? 'Pole' : `${mine.pos}º`} note={mine.grid ? `Salida ${mine.grid}º${gain ? `, ${gain > 0 ? 'ganaste' : 'perdiste'} ${Math.abs(gain)}` : ''}` : `de ${s!.results.length}`} />
           <Fact title="Puntos" value={points ? mine.points : '–'} note={points ? '' : 'Esta sesión no puntúa'} />
           <Fact title="Vueltas" value={tel ? myLaps.length : '–'} note={tel ? (tel.session.totalLaps > 1 ? `de ${tel.session.totalLaps}` : '') : 'El CSV no lo incluye'} />
           <Fact title="Mejor vuelta" value={mine.best || '–'} note={gap} />
@@ -96,7 +96,7 @@ export function SessionDetail({ id }: { id: number }) {
     const spread = timed.length > 1 ? Math.sqrt(timed.reduce((a, v) => a + (v - mid) ** 2, 0) / timed.length) : 0
     const fastest = [...tel.drivers].filter((d) => d.bestMs && d.car !== car).sort((a, b) => a.bestMs - b.bestMs)[0]
     const points = (c: number) => tel.laps.filter((l) => l.car === c && l.time && (l.lap > 1 || s!.type === 'Contrarreloj')).map((l) => [l.lap, l.time, l.pit] as [number, number, number])
-    const series = [{ name: res(mine.driver), color: '#D50A0A', width: 3, points: points(car!) }]
+    const series = [{ name: res(mine.driver), color: '#0A84FF', width: 3, points: points(car!) }]
     if (fastest) series.push({ name: res(fastest.driver), color: '#5F7D8C', width: 2, points: points(fastest.car) })
     return (
       <>

@@ -14,7 +14,7 @@ function ResultText({ s, r }: { s: FullSession; r?: Result }) {
   if (s.type === 'Contrarreloj') return <><b>{r.best}</b> <span className="dim">mejor vuelta</span></>
   if (r.status !== 'FIN') return <b className="out-text">{r.status}</b>
   const points = s.type === 'Carrera' || s.type === 'Sprint'
-  return <><b className={`place p${r.pos <= 3 ? r.pos : 0}`}>{r.pos}º</b> <span className="dim">{points ? `${r.points} puntos` : r.best}</span></>
+  return <><b className={`place p${r.pos <= 3 ? r.pos : 0}`}>{s.type === 'Clasificación' && r.pos === 1 ? 'Pole' : `${r.pos}º`}</b> <span className="dim">{points ? `${r.points} puntos` : r.best}</span></>
 }
 
 export function MePicker() {

@@ -2,7 +2,7 @@
 import type { Result, Round, SeasonData, Session } from './types'
 
 export const SESSION_TYPES = ['Carrera', 'Sprint', 'Clasificación', 'Práctica', 'Contrarreloj', 'Otra']
-export const PALETTE = ['#D50A0A', '#0067FF', '#00855A', '#E06C00', '#8A2BD9', '#15151E', '#0093A8', '#C2187A', '#8A7A00', '#4C5BD4', '#8A5A3B', '#5F7D8C']
+export const PALETTE = ['#FF3B30', '#0A84FF', '#30B050', '#FF9500', '#AF52DE', '#8E8E93', '#00B5CC', '#FF2D87', '#B8A200', '#5E5CE6', '#A2845E', '#5AA0B8']
 export const WEATHER = ['Despejado', 'Algo nublado', 'Nublado', 'Lluvia ligera', 'Lluvia fuerte', 'Tormenta']
 export const PARTS: [string, string][] = [['engineICEWear', 'Motor térmico'], ['engineTCWear', 'Turbo'], ['engineMGUHWear', 'MGU-H'], ['engineMGUKWear', 'MGU-K'], ['engineESWear', 'Batería'], ['engineCEWear', 'Electrónica'], ['gearBoxDamage', 'Caja de cambios']]
 export const BODY: [string, string][] = [['frontLeftWingDamage', 'Alerón delantero izq.'], ['frontRightWingDamage', 'Alerón delantero der.'], ['rearWingDamage', 'Alerón trasero'], ['floorDamage', 'Suelo'], ['diffuserDamage', 'Difusor'], ['sidepodDamage', 'Pontones'], ['engineDamage', 'Motor']]
