@@ -4,7 +4,7 @@ import json
 import unicodedata
 from datetime import datetime
 
-from app.accumulator import TRACE_FIELDS
+from app.accumulator import TRACE_FIELDS, trace_columns
 from app.names import PENALTIES, INFRINGEMENTS, lookup
 
 
@@ -171,4 +171,7 @@ class TelemetryStore:
 
     def trace(self, sid, car, lap):
         row = self.repo.get("SELECT data FROM t_traces WHERE session_id = ? AND car_index = ? AND lap = ?", sid, car, lap)
-        return {"fields": TRACE_FIELDS, "samples": json.loads(gzip.decompress(row["data"]))} if row else None
+        if not row:
+            return None
+        samples = json.loads(gzip.decompress(row["data"]))
+        return {"fields": trace_columns(len(samples[0])) if samples else TRACE_FIELDS, "samples": samples}

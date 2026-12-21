@@ -1,10 +1,12 @@
 import struct
 from pathlib import Path
+from types import SimpleNamespace
 
 from constants import PacketId
 from parser_handler import PACKET_SIZES, decode
 from parsers import car_damage, car_setup, car_status, car_telemetry, final_classification, lap_data, motion, participants
 from parsers.header import HEADER_SIZE
+from app.accumulator import SessionAccumulator, trace_columns
 from app.csv_import import date_from_filename, lap_to_ms, parse_session_csv
 from app.db import Repo, hash_text
 from app.standings import build_standings
@@ -125,3 +127,21 @@ def test_pista_desconocida_de_un_mod_se_reconoce_por_su_longitud():
     assert track_for(5, 3337)[0] == "GP de Mónaco"
     assert track_for(-1, 5551) == ("GP de Malasia", "Sepang")
     assert track_for(-1, 1234)[0] == "Circuito desconocido"
+
+
+def test_las_trazas_guardan_la_altura_y_las_antiguas_siguen_leyéndose():
+    car = SimpleNamespace(
+        lap_data=SimpleNamespace(result_status=2, driver_status=4, lap_distance=120.04, current_lap_num=3, current_lap_time_ms=8000),
+        telemetry=None, top_speed=0, traces={},
+        motion=SimpleNamespace(world_position_x=410.26, world_position_y=23.44, world_position_z=-88.1),
+    )
+    telemetry = SimpleNamespace(speed=250, throttle=1.0, brake=0.0, steer=-0.2, gear=7, engine_rpm=11000, drs=0)
+    SessionAccumulator._on_telemetry(SimpleNamespace(time=42.5), car, telemetry)
+
+    row = car.traces[3][0]
+    assert row[11] == 42.5 and row[12] == 23.4          # reloj de la sesión y, al final, la altura
+    saved = row[:11] + row[12:]                          # lo que se guarda: sin el reloj
+    names = trace_columns(len(saved))
+    assert names[-1] == "y" and saved[-1] == 23.4
+    assert saved[names.index("x")] == 410.3 and saved[names.index("z")] == -88.1
+    assert trace_columns(11)[-1] == "z"                  # las trazas anteriores no tienen altura

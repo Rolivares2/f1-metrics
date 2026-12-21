@@ -15,6 +15,15 @@ _EMPTY = Participant(ai_controlled=True, driver_id=255, network_id=0, team_id=25
 MAX_CARS = 22
 TRACE_STEP_MS = 100  # ~10 muestras por segundo y coche
 TRACE_FIELDS = ["dist", "time", "speed", "throttle", "brake", "steer", "gear", "rpm", "drs", "x", "z"]
+# Columnas añadidas después: la altura. Las trazas guardadas antes no la tienen, así que los nombres
+# se asignan según la longitud de cada fila. En memoria cada fila lleva además, en la posición 11,
+# el reloj de la sesión (sirve para deshacer un flashback) y esa columna no se guarda.
+TRACE_EXTRA = ["y"]
+
+
+def trace_columns(width):
+    """Nombres de las columnas de una fila de traza según su anchura (las antiguas son más cortas)."""
+    return (TRACE_FIELDS + TRACE_EXTRA)[:width]
 
 
 def rnd(value, digits=0):
@@ -172,7 +181,8 @@ class SessionAccumulator:
         m = car.motion
         trace.append([rnd(d.lap_distance, 1), d.current_lap_time_ms, t.speed, rnd(t.throttle * 100), rnd(t.brake * 100),
                       rnd(t.steer * 100), t.gear, t.engine_rpm, t.drs,
-                      rnd(m.world_position_x, 1) if m else 0, rnd(m.world_position_z, 1) if m else 0, self.time])
+                      rnd(m.world_position_x, 1) if m else 0, rnd(m.world_position_z, 1) if m else 0, self.time,
+                      rnd(m.world_position_y, 1) if m else 0])
 
     def _on_event(self, code, details):
         if code == "BUTN":
@@ -362,7 +372,7 @@ class SessionAccumulator:
                 "stints": self.stints_for(i, c, c["num_laps"] or len(laps)),
                 "setup": as_json(car.setup),
                 "snapshots": snapshots,
-                "traces": [{"lap": lap, "samples": [x[:11] for x in samples]} for lap, samples in car.traces.items()],
+                "traces": [{"lap": lap, "samples": [x[:11] + x[12:] for x in samples]} for lap, samples in car.traces.items()],
             })
         return {"uid": self.uid, "type": self.app_type(), "gp": gp, "circuit": circuit, "gameVersion": self.game_version,
                 "packetFormat": self.packet_format, "session": camel(s.values), "results": results,
