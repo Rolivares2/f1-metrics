@@ -153,7 +153,10 @@ export default function App() {
           <header className="top">
             <div className="brand">
               <button className="icon-button burger" onClick={() => setMenu(!menu)} aria-label="Abrir el menú"><Icon name="menu" /></button>
-              <span><b>F1</b> Metrics</span>
+              <a className="brand-link" href="#dashboard" aria-label="F1 Metrics, ir al Dashboard">
+                <img className="brand-mark" src="/logo.svg" alt="" width="34" height="34" />
+                <span><b>F1</b> Metrics</span>
+              </a>
               {live?.receiving && <span className="live-badge">En directo</span>}
             </div>
             <div className="season-bar">

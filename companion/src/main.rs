@@ -128,11 +128,11 @@ unsafe fn draw(dc: HDC, client: RECT) {
     let view = VIEW.lock().unwrap();
     ui::fill(dc, client, t.bg);
 
-    // cabecera: "F1" en rojo y "Metrics" en el color del texto
-    let f1_width = ui::text_width(dc, "F1", fonts.brand_bold);
-    ui::text(dc, "F1", fonts.brand_bold, t.accent, rect(20, 14, 60, 28), DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-    let metrics_left = 20 + f1_width * 96 / ui::scale(96).max(1) + 6;
-    ui::text(dc, "Metrics", fonts.brand, t.label, rect(metrics_left, 14, 200, 28), DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    // cabecera: el logo, "F1" en negrita y "Metrics" en normal, como en la web
+    ui::logo(dc, 20, 13, 30);
+    let f1_width = ui::text_width(dc, "F1", fonts.brand_bold) * 96 / ui::scale(96).max(1);
+    ui::text(dc, "F1", fonts.brand_bold, t.label, rect(60, 14, 60, 28), DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    ui::text(dc, "Metrics", fonts.brand, t.label, rect(60 + f1_width + 6, 14, 200, 28), DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     ui::fill(dc, rect(0, 56, WIDTH, 1), t.hairline);
     ui::fill(dc, rect(0, 55, 28, 2), t.accent);
     ui::fill(dc, rect(28, 55, 14, 2), t.yellow);
@@ -275,7 +275,7 @@ fn main() {
         definition.hInstance = instance;
         definition.lpszClassName = class.as_ptr();
         definition.hCursor = LoadCursorW(0, IDC_ARROW);
-        definition.hIcon = ui::icon(ui::font(&display, 18, 700));
+        definition.hIcon = ui::icon();
         RegisterClassW(&definition);
 
         let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;

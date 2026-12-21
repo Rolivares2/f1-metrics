@@ -9,7 +9,7 @@ use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::Graphics::GdiPlus::*;
 use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
 use windows_sys::Win32::UI::HiDpi::GetDpiForSystem;
-use windows_sys::Win32::UI::WindowsAndMessaging::{CreateIconIndirect, HICON, ICONINFO};
+use windows_sys::Win32::UI::WindowsAndMessaging::HICON;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Color(pub u8, pub u8, pub u8);
@@ -89,6 +89,9 @@ pub const DARK: Theme = Theme {
     bad: Color(255, 69, 58),
     idle: Color(99, 99, 102),
 };
+
+/// PixelFormat32bppPARGB de GDI+.
+const PIXEL_FORMAT_32BPP_PARGB: i32 = 0x000E_200B;
 
 static IS_DARK: AtomicBool = AtomicBool::new(false);
 
@@ -239,24 +242,39 @@ pub unsafe fn text(dc: HDC, value: &str, font: HFONT, color: Color, mut area: RE
     SelectObject(dc, old);
 }
 
-/// Icono de la ventana: cuadrado rojo con "F1".
-pub unsafe fn icon(font: HFONT) -> HICON {
-    let size = 32;
-    let screen = GetDC(0);
-    let dc = CreateCompatibleDC(screen);
-    let color = CreateCompatibleBitmap(screen, size, size);
-    let old = SelectObject(dc, color);
-    let area = RECT { left: 0, top: 0, right: size, bottom: size };
-    fill(dc, area, LIGHT.accent);
-    text(dc, "F1", font, Color(255, 255, 255), area, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    SelectObject(dc, old);
-    let mask_bits = [0u8; 128];
-    let mask = CreateBitmap(size, size, 1, 1, mask_bits.as_ptr() as *const _);
-    let info = ICONINFO { fIcon: 1, xHotspot: 0, yHotspot: 0, hbmMask: mask, hbmColor: color };
-    let handle = CreateIconIndirect(&info);
-    DeleteObject(mask);
-    DeleteObject(color);
-    DeleteDC(dc);
-    ReleaseDC(0, screen);
+/// El logo (assets/logo/f1-metrics-compact.svg) ya rasterizado a 128 x 128 píxeles, en BGRA
+/// con el alfa premultiplicado. Se regenera con `python tools/render_logo.py`.
+const LOGO_PIXELS: &[u8] = include_bytes!("../assets/logo-128.bgra");
+const LOGO_SIDE: i32 = 128;
+
+/// Dibuja el logo escalado, con la mejor interpolación que ofrece GDI+.
+unsafe fn draw_logo(g: *mut GpGraphics, x: i32, y: i32, size: i32) {
+    let mut bitmap = std::ptr::null_mut();
+    GdipCreateBitmapFromScan0(LOGO_SIDE, LOGO_SIDE, LOGO_SIDE * 4, PIXEL_FORMAT_32BPP_PARGB, LOGO_PIXELS.as_ptr(), &mut bitmap);
+    GdipSetInterpolationMode(g, InterpolationModeHighQualityBicubic);
+    GdipSetPixelOffsetMode(g, PixelOffsetModeHighQuality);
+    GdipDrawImageRectI(g, bitmap as *mut GpImage, x, y, size, size);
+    GdipDisposeImage(bitmap as *mut GpImage);
+}
+
+/// El logo en la ventana; `x`, `y` y `size` en unidades de 96 ppp.
+pub unsafe fn logo(dc: HDC, x: i32, y: i32, size: i32) {
+    let g = graphics(dc);
+    draw_logo(g, scale(x), scale(y), scale(size));
+    GdipDeleteGraphics(g);
+}
+
+/// Icono de la ventana y de la barra de tareas: el logo, con transparencia en las esquinas.
+pub unsafe fn icon() -> HICON {
+    let size = 64;
+    let mut bitmap = std::ptr::null_mut();
+    GdipCreateBitmapFromScan0(size, size, 0, PIXEL_FORMAT_32BPP_PARGB, std::ptr::null(), &mut bitmap);
+    let mut g = std::ptr::null_mut();
+    GdipGetImageGraphicsContext(bitmap as *mut GpImage, &mut g);
+    draw_logo(g, 0, 0, size);
+    GdipDeleteGraphics(g);
+    let mut handle = 0;
+    GdipCreateHICONFromBitmap(bitmap, &mut handle);
+    GdipDisposeImage(bitmap as *mut GpImage);
     handle
 }
