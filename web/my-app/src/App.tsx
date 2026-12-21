@@ -45,8 +45,8 @@ async function importFiles(seasonId: number, files: File[]) {
   return lines
 }
 
-type Theme = 'light' | 'dark'
-const systemTheme = (): Theme => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+type ThemePref = 'light' | 'dark' | 'system'
+const THEMES: [ThemePref, string, IconName][] = [['light', 'Claro', 'sun'], ['dark', 'Oscuro', 'moon'], ['system', 'Sistema', 'monitor']]
 
 export default function App() {
   const [route, setRoute] = useState(readRoute)
@@ -62,9 +62,7 @@ export default function App() {
   const [dragging, setDragging] = useState(false)
   const [loaded, setLoaded] = useState(false)
   // null = seguir al sistema hasta que la persona elija
-  const [theme, setTheme] = useState<Theme | null>(() => { const t = load<string | null>('theme', null); return t === 'light' || t === 'dark' ? t : null })
-  const [system, setSystem] = useState<Theme>(systemTheme)
-  const dark = (theme ?? system) === 'dark'
+  const [theme, setTheme] = useState<ThemePref>(() => { const t = load<string | null>('theme', null); return t === 'light' || t === 'dark' ? t : 'system' })
 
   const toast = useCallback((text: string, error = false) => {
     const id = Date.now() + Math.random()
@@ -91,14 +89,8 @@ export default function App() {
 
   useEffect(() => { void refresh() }, [refresh])
   useEffect(() => {
-    const query = matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => setSystem(query.matches ? 'dark' : 'light')
-    query.addEventListener('change', onChange)
-    return () => query.removeEventListener('change', onChange)
-  }, [])
-  useEffect(() => {
-    if (theme) document.documentElement.dataset.theme = theme
-    else delete document.documentElement.dataset.theme
+    if (theme === 'system') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = theme
   }, [theme])
   useEffect(() => {
     const onHash = () => { setRoute(readRoute()); setMenu(false); window.scrollTo(0, 0) }
@@ -169,10 +161,14 @@ export default function App() {
               <select id="season-select" value={seasonId ?? ''} disabled={seasonId === null} onChange={(e) => state.setSeasonId(+e.target.value)}>
                 {seasons.length ? seasons.map((s) => <option key={s.id} value={s.id}>{s.name}</option>) : <option value="">Aún no hay ninguna</option>}
               </select>
-              <button className="icon-button" aria-label={dark ? 'Cambiar al tema claro' : 'Cambiar al tema oscuro'} title={dark ? 'Tema claro' : 'Tema oscuro'}
-                onClick={() => { const next: Theme = dark ? 'light' : 'dark'; setTheme(next); save('theme', next) }}>
-                <Icon name={dark ? 'sun' : 'moon'} />
-              </button>
+              <div className="segmented theme-switch" role="group" aria-label="Tema">
+                {THEMES.map(([id, label, icon]) => (
+                  <button key={id} className={theme === id ? 'on' : ''} aria-pressed={theme === id} aria-label={label} title={label}
+                    onClick={() => { setTheme(id); save('theme', id) }}>
+                    <Icon name={icon} />
+                  </button>
+                ))}
+              </div>
             </div>
           </header>
           <div className="layout">

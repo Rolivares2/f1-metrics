@@ -185,6 +185,8 @@ input[type=range] { accent-color: var(--accent); }
 .segmented button { cursor: pointer; font: 500 13px var(--font); color: var(--label); background: none; border: 0; border-radius: 8px; padding: 5px 16px; min-height: 28px; transition: background .2s, box-shadow .2s; }
 .segmented button:hover:not(.on) { background: var(--fill); }
 .segmented button.on { background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 .5px var(--hairline); }
+.theme-switch button { display: grid; place-items: center; padding: 4px 10px; }
+.theme-switch .icon { width: 17px; height: 17px; }
 .toolbar { display: flex; gap: 12px 24px; align-items: center; flex-wrap: wrap; margin: 0 0 16px; }
 .toolbar label { display: inline-flex; gap: 8px; align-items: center; color: var(--secondary); }
 .toolbar .end { margin-left: auto; }
