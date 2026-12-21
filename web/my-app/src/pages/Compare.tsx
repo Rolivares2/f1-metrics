@@ -7,7 +7,7 @@ import { Chart, Section } from '../components'
 import type { Series } from '../charts'
 import type { Telemetry, TelDriver } from '../types'
 
-const COLORS = ['#0067FF', '#FF7A00']
+const COLORS = ['#0A84FF', '#FF9500']
 const CHANNELS: { field: string; title: string; unit: string; height: number; min?: number; max?: number }[] = [
   { field: 'speed', title: 'Velocidad', unit: 'km/h', height: 300 },
   { field: 'throttle', title: 'Acelerador', unit: '%', height: 180, min: 0, max: 100 },

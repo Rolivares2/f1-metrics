@@ -4,18 +4,18 @@ import { teamColor } from './data'
 import type { DialogRequest } from './context'
 
 const ICONS = {
-  dashboard: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
-  trophy: 'M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z',
-  flag: 'M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z',
-  timer: 'M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A9 9 0 1 0 21 13c0-2.12-.74-4.07-1.97-5.61zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14z',
-  chart: 'M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z',
-  live: 'M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.76 16.24A6 6 0 0 1 6 12c0-1.66.67-3.16 1.76-4.24l1.42 1.42A4 4 0 0 0 8 12c0 1.1.45 2.1 1.17 2.83zm8.48 0-1.41-1.41A4 4 0 0 0 16 12c0-1.1-.45-2.1-1.17-2.83l1.41-1.41A6 6 0 0 1 18 12c0 1.66-.67 3.16-1.76 4.24z',
-  upload: 'M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z',
-  menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
+  dashboard: <><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></>,
+  trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0V4z" /><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3" /><path d="M12 13v4M8.5 20h7M10 17h4" /></>,
+  flag: <><path d="M5.5 21V4" /><path d="M5.5 4.5c3-1.6 5 1.6 8 0s4-1 5 0v8c-1-1-2-1.5-5 0s-5-1.6-8 0" /></>,
+  timer: <><circle cx="12" cy="13.5" r="7.5" /><path d="M12 13.5V9M9.5 2.5h5M12 2.5V6" /></>,
+  chart: <><path d="M4 19.5V4.5" /><path d="M4 19.5h16" /><path d="m7.5 14.5 3.5-4 3 2.5 4.5-6" /></>,
+  live: <><circle cx="12" cy="12" r="2" /><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2" /></>,
+  upload: <><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5" /><path d="M5 14v4.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V14" /></>,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 }
 export type IconName = keyof typeof ICONS
 export const Icon = ({ name }: { name: IconName }) => (
-  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg>
+  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>
 )
 
 /** El SVG sale de nuestra propia tabla de banderas, nunca de datos del usuario. */

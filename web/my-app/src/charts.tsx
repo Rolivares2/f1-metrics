@@ -55,17 +55,17 @@ export function Chart({
     <figure className="chart" aria-label={label ?? yTitle ?? 'Gráfico'}>
       {yTitle && <figcaption>{yTitle}</figcaption>}
       <ResponsiveContainer width="100%" height={height}>
-        <LineChart data={data} syncId={syncId} syncMethod="value" margin={{ top: 8, right: 16, bottom: 4, left: 0 }}
+        <LineChart data={data} syncId={syncId} syncMethod="value" margin={{ top: 8, right: 12, bottom: 4, left: 0 }}
           onMouseMove={(state) => { if (state.activeLabel !== undefined) onHover?.(Number(state.activeLabel)) }}
           onMouseLeave={() => setFocus(null)}>
-          <CartesianGrid vertical={false} stroke="#E6E7EC" />
+          <CartesianGrid vertical={false} />
           {bands.map((b, i) => (
-            <ReferenceArea key={i} x1={b.from - 0.5} x2={b.to + 0.5} fill="#FFD12E" fillOpacity={0.2} ifOverflow="hidden"
-              label={{ value: b.label, position: 'insideTopLeft', fontSize: 11, fill: '#B26A00' }} />
+            <ReferenceArea key={i} x1={b.from - 0.5} x2={b.to + 0.5} fill="#FFB800" fillOpacity={0.14} ifOverflow="hidden"
+              label={{ value: b.label, position: 'insideTopLeft', fontSize: 11, fill: '#C77700' }} />
           ))}
           <XAxis dataKey="x" type="number" domain={['dataMin', 'dataMax']} allowDecimals={!integerX} tickFormatter={xFmt} tick={{ fontSize: 12 }} />
           <YAxis width={72} reversed={invertY} domain={[yMin ?? 'auto', yMax ?? 'auto']} tickFormatter={yFmt} tick={{ fontSize: 12 }} />
-          {cursor !== undefined && cursor !== null && <ReferenceLine x={cursor} stroke="#D50A0A" strokeDasharray="3 3" />}
+          {cursor !== undefined && cursor !== null && <ReferenceLine x={cursor} strokeDasharray="3 3" />}
           <Tooltip isAnimationActive={false} content={({ active, label: at, payload }) => {
             if (!active || !payload?.length) return null
             const rows = [...payload].filter((p) => typeof p.value === 'number')
@@ -88,14 +88,14 @@ export function Chart({
               onMouseEnter={(entry) => setFocus(Number(String(entry.dataKey).slice(1)))} onMouseLeave={() => setFocus(null)} />
           )}
           {series.map((s, i) => (
-            <Line key={`${s.name}-${i}`} dataKey={`s${i}`} name={s.label ?? s.name} stroke={s.color} strokeWidth={s.width ?? 2.2}
+            <Line key={`${s.name}-${i}`} dataKey={`s${i}`} name={s.label ?? s.name} stroke={s.color} strokeWidth={s.width ?? 2}
               strokeOpacity={focus === null || focus === i ? s.opacity ?? 1 : 0.2} strokeDasharray={s.dash ? '6 4' : undefined}
               connectNulls isAnimationActive={false} onMouseEnter={() => setFocus(i)}
               dot={(p: { cx?: number; cy?: number; payload?: Row; index?: number }) => (
                 <Dot key={p.index} cx={p.cx} cy={p.cy} color={s.color} markers={markers} marked={!!p.payload?.[`m${i}`] && p.payload?.[`s${i}`] !== undefined} />
               )} />
           ))}
-          {zoom && <Brush dataKey="x" height={22} stroke="#38383F" tickFormatter={xFmt} />}
+          {zoom && <Brush dataKey="x" height={22} stroke="#8E8E93" tickFormatter={xFmt} />}
         </LineChart>
       </ResponsiveContainer>
     </figure>
