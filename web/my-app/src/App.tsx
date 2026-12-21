@@ -45,6 +45,9 @@ async function importFiles(seasonId: number, files: File[]) {
   return lines
 }
 
+type ThemePref = 'light' | 'dark' | 'system'
+const THEMES: [ThemePref, string, IconName][] = [['light', 'Claro', 'sun'], ['dark', 'Oscuro', 'moon'], ['system', 'Sistema', 'monitor']]
+
 export default function App() {
   const [route, setRoute] = useState(readRoute)
   const [seasons, setSeasons] = useState<Season[]>([])
@@ -58,6 +61,8 @@ export default function App() {
   const [menu, setMenu] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  // null = seguir al sistema hasta que la persona elija
+  const [theme, setTheme] = useState<ThemePref>(() => { const t = load<string | null>('theme', null); return t === 'light' || t === 'dark' ? t : 'system' })
 
   const toast = useCallback((text: string, error = false) => {
     const id = Date.now() + Math.random()
@@ -83,6 +88,10 @@ export default function App() {
   }, [toast])
 
   useEffect(() => { void refresh() }, [refresh])
+  useEffect(() => {
+    if (theme === 'system') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = theme
+  }, [theme])
   useEffect(() => {
     const onHash = () => { setRoute(readRoute()); setMenu(false); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', onHash)
@@ -152,6 +161,18 @@ export default function App() {
               <select id="season-select" value={seasonId ?? ''} disabled={seasonId === null} onChange={(e) => state.setSeasonId(+e.target.value)}>
                 {seasons.length ? seasons.map((s) => <option key={s.id} value={s.id}>{s.name}</option>) : <option value="">Aún no hay ninguna</option>}
               </select>
+              {(() => {
+                // un solo botón que recorre claro → oscuro → sistema
+                const at = THEMES.findIndex(([id]) => id === theme)
+                const [, label, icon] = THEMES[at]
+                const [nextId, nextLabel] = THEMES[(at + 1) % THEMES.length]
+                return (
+                  <button className="icon-button" aria-label={`Tema: ${label}. Pulsa para cambiar a ${nextLabel}`} title={`Tema: ${label} (pulsa para ${nextLabel})`}
+                    onClick={() => { setTheme(nextId); save('theme', nextId) }}>
+                    <Icon name={icon} />
+                  </button>
+                )
+              })()}
             </div>
           </header>
           <div className="layout">

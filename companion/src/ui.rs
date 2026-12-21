@@ -1,13 +1,17 @@
-//! Dibujo de la ventana con los mismos tokens que la web (web/my-app/src/index.css):
-//! carbono, rojo de carrera, piano de circuito, tarjeta blanca y botones Material.
+//! Dibujo de la ventana con el mismo lenguaje que la web (web/my-app/src/index.css):
+//! superficies limpias, un acento rojo de carrera, esquinas redondeadas y tema claro u
+//! oscuro según el de Windows.
 
-use windows_sys::Win32::Foundation::{COLORREF, RECT};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use windows_sys::Win32::Foundation::{COLORREF, RECT, SIZE};
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::Graphics::GdiPlus::*;
+use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
 use windows_sys::Win32::UI::HiDpi::GetDpiForSystem;
 use windows_sys::Win32::UI::WindowsAndMessaging::{CreateIconIndirect, HICON, ICONINFO};
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Color(pub u8, pub u8, pub u8);
 
 impl Color {
@@ -17,21 +21,109 @@ impl Color {
     pub fn gdi(self) -> COLORREF {
         self.0 as u32 | (self.1 as u32) << 8 | (self.2 as u32) << 16
     }
+    /// Mezcla `share` (0 a 1) de este color con el resto de `under`.
+    pub fn over(self, under: Color, share: f32) -> Color {
+        let mix = |a: u8, b: u8| (a as f32 * share + b as f32 * (1.0 - share)).round() as u8;
+        Color(mix(self.0, under.0), mix(self.1, under.1), mix(self.2, under.2))
+    }
 }
 
-pub const PRIMARY: Color = Color(213, 10, 10);
-pub const PRIMARY_PRESSED: Color = Color(150, 4, 4);
-pub const PRIMARY_HOVER: Color = Color(184, 8, 8);
-pub const PRIMARY_CONTAINER: Color = Color(255, 225, 222);
-pub const CARBON: Color = Color(21, 21, 30);
-pub const SURFACE: Color = Color(244, 244, 246);
-pub const WHITE: Color = Color(255, 255, 255);
-pub const ON_VARIANT: Color = Color(85, 86, 95);
-pub const OUTLINE: Color = Color(130, 131, 141);
-pub const SHADOW: Color = Color(222, 222, 228);
-pub const GREY: Color = Color(138, 141, 152);
-pub const AMBER: Color = Color(178, 106, 0);
-pub const GREEN: Color = Color(0, 133, 90);
+/// Los tokens de la web, ya mezclados con su fondo porque GDI no tiene transparencia.
+#[derive(Clone, Copy)]
+pub struct Theme {
+    pub dark: bool,
+    pub bg: Color,
+    pub card: Color,
+    pub label: Color,
+    pub secondary: Color,
+    pub hairline: Color,
+    pub shadow: Color,
+    pub accent: Color,
+    pub accent_hover: Color,
+    pub accent_pressed: Color,
+    pub accent_soft: Color,
+    pub accent_soft_hover: Color,
+    pub yellow: Color,
+    pub good: Color,
+    pub warn: Color,
+    pub bad: Color,
+    pub idle: Color,
+}
+
+pub const LIGHT: Theme = Theme {
+    dark: false,
+    bg: Color(245, 245, 247),
+    card: Color(255, 255, 255),
+    label: Color(29, 29, 31),
+    secondary: Color(110, 110, 115),
+    hairline: Color(224, 224, 229),
+    shadow: Color(229, 229, 234),
+    accent: Color(225, 6, 0),
+    accent_hover: Color(191, 5, 0),
+    accent_pressed: Color(154, 4, 0),
+    accent_soft: Color(243, 222, 222),
+    accent_soft_hover: Color(241, 202, 202),
+    yellow: Color(255, 214, 10),
+    good: Color(31, 138, 61),
+    warn: Color(161, 92, 0),
+    bad: Color(215, 0, 21),
+    idle: Color(142, 142, 147),
+};
+
+pub const DARK: Theme = Theme {
+    dark: true,
+    bg: Color(0, 0, 0),
+    card: Color(28, 28, 30),
+    label: Color(245, 245, 247),
+    secondary: Color(152, 152, 157),
+    hairline: Color(58, 58, 60),
+    shadow: Color(0, 0, 0),
+    accent: Color(255, 68, 56),
+    accent_hover: Color(255, 107, 97),
+    accent_pressed: Color(214, 48, 38),
+    accent_soft: Color(46, 12, 10),
+    accent_soft_hover: Color(71, 19, 16),
+    yellow: Color(255, 214, 10),
+    good: Color(48, 209, 88),
+    warn: Color(255, 159, 10),
+    bad: Color(255, 69, 58),
+    idle: Color(99, 99, 102),
+};
+
+static IS_DARK: AtomicBool = AtomicBool::new(false);
+
+pub fn theme() -> Theme {
+    if IS_DARK.load(Ordering::Relaxed) { DARK } else { LIGHT }
+}
+
+/// ¿Usa Windows el tema oscuro para las aplicaciones? `F1METRICS_THEME=dark|light` fuerza uno.
+pub fn system_is_dark() -> bool {
+    match std::env::var("F1METRICS_THEME").unwrap_or_default().as_str() {
+        "dark" => return true,
+        "light" => return false,
+        _ => {}
+    }
+    unsafe {
+        let mut data: u32 = 1;
+        let mut size = 4u32;
+        let status = RegGetValueW(
+            HKEY_CURRENT_USER,
+            wide("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize").as_ptr(),
+            wide("AppsUseLightTheme").as_ptr(),
+            RRF_RT_REG_DWORD,
+            std::ptr::null_mut(),
+            &mut data as *mut u32 as *mut _,
+            &mut size,
+        );
+        status == 0 && data == 0
+    }
+}
+
+/// Vuelve a leer el tema de Windows; devuelve `true` si cambió.
+pub fn refresh_theme() -> bool {
+    let dark = system_is_dark();
+    IS_DARK.swap(dark, Ordering::Relaxed) != dark
+}
 
 /// Medidas pensadas a 96 ppp.
 pub fn scale(value: i32) -> i32 {
@@ -103,9 +195,40 @@ pub unsafe fn stroke_round(dc: HDC, area: RECT, radius: i32, color: Color, width
     GdipDeleteGraphics(g);
 }
 
-/// Bahnschrift para títulos y Segoe UI para texto, como en la web.
-pub unsafe fn font(face: &str, size: i32, weight: i32, italic: bool) -> HFONT {
-    CreateFontW(-scale(size), 0, 0, 0, weight, italic as u32, 0, 0, 0, 0, 0, CLEARTYPE_QUALITY as u32, 0, wide(face).as_ptr())
+pub unsafe fn font(face: &str, size: i32, weight: i32) -> HFONT {
+    CreateFontW(-scale(size), 0, 0, 0, weight, 0, 0, 0, 0, 0, 0, CLEARTYPE_QUALITY as u32, 0, wide(face).as_ptr())
+}
+
+/// La primera tipografía de la lista que está instalada (GDI sustituye en silencio
+/// las que faltan, así que se comprueba cuál se ha usado de verdad).
+pub unsafe fn first_installed(faces: &[&str]) -> String {
+    let screen = GetDC(0);
+    let dc = CreateCompatibleDC(screen);
+    let mut chosen = faces.last().copied().unwrap_or("Segoe UI").to_string();
+    for face in faces {
+        let candidate = font(face, 14, 400);
+        let old = SelectObject(dc, candidate);
+        let mut name = [0u16; 64];
+        let length = GetTextFaceW(dc, 64, name.as_mut_ptr()) as usize;
+        SelectObject(dc, old);
+        DeleteObject(candidate);
+        if length > 1 && String::from_utf16_lossy(&name[..length - 1]).eq_ignore_ascii_case(face) {
+            chosen = face.to_string();
+            break;
+        }
+    }
+    DeleteDC(dc);
+    ReleaseDC(0, screen);
+    chosen
+}
+
+pub unsafe fn text_width(dc: HDC, value: &str, font: HFONT) -> i32 {
+    let old = SelectObject(dc, font);
+    let units = wide(value);
+    let mut size = SIZE { cx: 0, cy: 0 };
+    GetTextExtentPoint32W(dc, units.as_ptr(), units.len() as i32 - 1, &mut size);
+    SelectObject(dc, old);
+    size.cx
 }
 
 pub unsafe fn text(dc: HDC, value: &str, font: HFONT, color: Color, mut area: RECT, format: u32) {
@@ -124,8 +247,8 @@ pub unsafe fn icon(font: HFONT) -> HICON {
     let color = CreateCompatibleBitmap(screen, size, size);
     let old = SelectObject(dc, color);
     let area = RECT { left: 0, top: 0, right: size, bottom: size };
-    fill(dc, area, PRIMARY);
-    text(dc, "F1", font, WHITE, area, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    fill(dc, area, LIGHT.accent);
+    text(dc, "F1", font, Color(255, 255, 255), area, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     SelectObject(dc, old);
     let mask_bits = [0u8; 128];
     let mask = CreateBitmap(size, size, 1, 1, mask_bits.as_ptr() as *const _);
