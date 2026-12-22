@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { api } from '../api'
 import { useApp } from '../context'
 import { allSessions, BODY, fmtDate, fmtMs, median, modeName, myResult, num, pickMe, resolver, SESSION_TYPES, trackName, WEATHER } from '../data'
-import { Chart, Empty, Fact, Flag, Section, Table, Tabs, Team } from '../components'
+import { Chart, Empty, Fact, Flag, Icon, Section, Table, Tabs, Team } from '../components'
+import { useDeleteSession } from '../useDeleteSession'
 import { GP_2025 } from '../lib/calendar.js'
 import { circuitName } from './Sessions'
 import { Compound, engineParts, Gauges, SectorCell, SectorKey, SECTORS, useTelemetry, validMin } from './telemetry'
@@ -21,6 +22,7 @@ const SETUP: [string, [string, string, string?][]][] = [
 
 export function SessionDetail({ id }: { id: number }) {
   const { data, me: chosen, ask, run } = useApp()
+  const deleteSession = useDeleteSession()
   const [tab, setTab] = useState<Tab>('summary')
   const [onlyMine, setOnlyMine] = useState(false)
   const s = data ? allSessions(data).find((x) => x.id === id) : undefined
@@ -182,12 +184,7 @@ export function SessionDetail({ id }: { id: number }) {
     const name = await ask({ title: 'Gran Premio', input: s.round.name, options: GP_2025, ok: 'Guardar' })
     if (name !== null) await run(() => api.updateRound(s.round.id, { name }))
   }
-  const remove = async () => {
-    const ok = await ask({ title: '¿Eliminar la sesión?', message: 'Sus resultados dejarán de contar en la temporada.', ok: 'Eliminar', danger: true })
-    if (ok === null) return
-    location.hash = 'sesiones'
-    await run(() => api.deleteSession(s.id))
-  }
+  const remove = () => deleteSession(s, () => { location.hash = 'sesiones' })
 
   return (
     <>
@@ -195,6 +192,7 @@ export function SessionDetail({ id }: { id: number }) {
       <header className="session-hero sheet">
         <Flag name={trackName(s)} />
         <div><h2>{trackName(s)}</h2><span>{[circuitName(s), s.type, modeName(s), fmtDate(s.playedAt, 'long')].filter(Boolean).join(' · ')}</span></div>
+        <button type="button" className="btn small delete-session" onClick={() => void remove()}><Icon name="trash" />Eliminar sesión</button>
       </header>
       <Tabs<Tab> tabs={tabs} value={tab} onChange={setTab} />
       <div className="sheet pad">{views[tab]()}</div>
@@ -213,7 +211,6 @@ export function SessionDetail({ id }: { id: number }) {
               <button className="link" onClick={() => void run(() => api.updateRound(s.round.id, { move: 'down' }))}>Mover después</button>
             </>
           )}
-          <button className="link danger" onClick={() => void remove()}>Eliminar sesión</button>
         </div>
       </details>
     </>

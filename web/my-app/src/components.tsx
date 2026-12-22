@@ -11,6 +11,7 @@ const ICONS = {
   chart: <><path d="M4 19.5V4.5" /><path d="M4 19.5h16" /><path d="m7.5 14.5 3.5-4 3 2.5 4.5-6" /></>,
   live: <><circle cx="12" cy="12" r="2" /><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2" /></>,
   upload: <><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5" /><path d="M5 14v4.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V14" /></>,
+  trash: <><path d="M4.5 7h15M10 7V5.5A1.5 1.5 0 0 1 11.5 4h1A1.5 1.5 0 0 1 14 5.5V7" /><path d="m6.5 7 .8 11.2A1.9 1.9 0 0 0 9.2 20h5.6a1.9 1.9 0 0 0 1.9-1.8L17.5 7M10 11v5M14 11v5" /></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   play: <path d="M8 5.5v13l11-6.5z" fill="currentColor" />,
   pause: <><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" /></>,

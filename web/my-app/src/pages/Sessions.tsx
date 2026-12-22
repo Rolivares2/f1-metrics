@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useApp } from '../context'
+import { useDeleteSession } from '../useDeleteSession'
 import { allSessions, fmtDate, modeName, myResult, pickMe, players, resolver, SESSION_TYPES, teamColor, trackName } from '../data'
-import { Empty, Flag } from '../components'
+import { Empty, Flag, Icon } from '../components'
 import { GP_2025 } from '../lib/calendar.js'
 import { NoSeason } from './Dashboard'
 import type { FullSession } from '../data'
@@ -32,6 +33,7 @@ export function Sessions() {
   const { data, me: chosen } = useApp()
   const [type, setType] = useState('')
   const [mode, setMode] = useState('')
+  const deleteSession = useDeleteSession()
   if (!data) return <NoSeason />
   const all = allSessions(data).sort((a, b) => b.playedAt.localeCompare(a.playedAt))
   if (!all.length) return <Empty title="Todavía no hay sesiones"><p>Importa los resultados del juego o deja la app abierta mientras corres.</p></Empty>
@@ -53,9 +55,9 @@ export function Sessions() {
       </div>
       <div className="sheet scroll">
         <table className="tbl sessions">
-          <thead><tr><th>Pista</th><th>Sesión y modalidad</th><th>Mi equipo</th><th>Resultado</th><th>Fecha</th></tr></thead>
+          <thead><tr><th>Pista</th><th>Sesión y modalidad</th><th>Mi equipo</th><th>Resultado</th><th>Fecha</th><th><span className="sr-only">Acciones</span></th></tr></thead>
           <tbody>
-            {list.length === 0 && <tr><td colSpan={5} className="dim">Ninguna sesión coincide con el filtro.</td></tr>}
+            {list.length === 0 && <tr><td colSpan={6} className="dim">Ninguna sesión coincide con el filtro.</td></tr>}
             {list.map((s) => {
               const r = myResult(s, me, res)
               return (
@@ -65,6 +67,10 @@ export function Sessions() {
                   <td className="team">{r ? <><span className="swatch" style={{ background: teamColor(r.team) }} />{r.team}</> : '–'}</td>
                   <td><ResultText s={s} r={r} /></td>
                   <td className="dim">{fmtDate(s.playedAt)}</td>
+                  <td className="actions">
+                    <button type="button" className="icon-button row-delete" title="Eliminar sesión" aria-label={`Eliminar la sesión ${trackName(s)}, ${s.type}`}
+                      onClick={(e) => { e.stopPropagation(); void deleteSession(s) }}><Icon name="trash" /></button>
+                  </td>
                 </tr>
               )
             })}
