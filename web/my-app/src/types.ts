@@ -1,5 +1,5 @@
 // Formas de las respuestas de la API (app/api.py).
-export interface Season { id: number; name: string; rounds: number; finished: number }
+export interface Season { id: number; name: string; rounds: number; finished: number; pointsSystem: string }
 
 export interface Result {
   id: number; pos: number; driver: string; team: string; grid: number; stops: number

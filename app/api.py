@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.csv_import import SESSION_TYPES, date_from_filename, parse_session_csv
+from app.points import SYSTEMS
 from app.db import hash_text
 from app.standings import build_standings
 
@@ -56,6 +57,10 @@ def create_app(repo, store, telemetry, web_dir: Path):
     @app.patch("/api/seasons/{season_id}")
     def update_season(season_id: int, body: dict = Body(...)):
         season(season_id)
+        if "pointsSystem" in body:
+            if body["pointsSystem"] not in SYSTEMS:
+                raise HTTPException(400, "Sistema de puntos desconocido")
+            repo.set_setting(f"points:{season_id}", body["pointsSystem"])
         if "finished" in body:
             repo.set_setting(f"finished:{season_id}", "1" if body["finished"] else "0")
         if "name" in body:

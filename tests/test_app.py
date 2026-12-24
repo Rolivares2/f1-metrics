@@ -1,12 +1,15 @@
 import struct
 from pathlib import Path
+from types import SimpleNamespace
 
 from constants import PacketId
 from parser_handler import PACKET_SIZES, decode
 from parsers import car_damage, car_setup, car_status, car_telemetry, final_classification, lap_data, motion, participants
 from parsers.header import HEADER_SIZE
+from app.accumulator import SessionAccumulator, trace_columns
 from app.csv_import import date_from_filename, lap_to_ms, parse_session_csv
 from app.db import Repo, hash_text
+from app.points import points_for
 from app.standings import build_standings
 from app.store import TelemetryStore
 from app.telemetry import TelemetryService
@@ -125,3 +128,90 @@ def test_pista_desconocida_de_un_mod_se_reconoce_por_su_longitud():
     assert track_for(5, 3337)[0] == "GP de Mónaco"
     assert track_for(-1, 5551) == ("GP de Malasia", "Sepang")
     assert track_for(-1, 1234)[0] == "Circuito desconocido"
+
+
+def test_las_trazas_guardan_la_altura_y_las_antiguas_siguen_leyéndose():
+    car = SimpleNamespace(
+        lap_data=SimpleNamespace(result_status=2, driver_status=4, lap_distance=120.04, current_lap_num=3, current_lap_time_ms=8000),
+        telemetry=None, top_speed=0, traces={},
+        motion=SimpleNamespace(world_position_x=410.26, world_position_y=23.44, world_position_z=-88.1),
+    )
+    telemetry = SimpleNamespace(speed=250, throttle=1.0, brake=0.0, steer=-0.2, gear=7, engine_rpm=11000, drs=0)
+    SessionAccumulator._on_telemetry(SimpleNamespace(time=42.5), car, telemetry)
+
+    row = car.traces[3][0]
+    assert row[11] == 42.5 and row[12] == 23.4          # reloj de la sesión y, al final, la altura
+    saved = row[:11] + row[12:]                          # lo que se guarda: sin el reloj
+    names = trace_columns(len(saved))
+    assert names[-1] == "y" and saved[-1] == 23.4
+    assert saved[names.index("x")] == 410.3 and saved[names.index("z")] == -88.1
+    assert trace_columns(11)[-1] == "z"                  # las trazas anteriores no tienen altura
+
+
+def test_una_temporada_puede_puntuar_con_el_reglamento_de_2009_y_volver_atras():
+    repo = Repo(":memory:")
+    season = repo.create_season("2009")
+    service = TelemetryService(TelemetryStore(repo), save_delay=999)
+    session = struct.pack("<BbbBHBb", 0, 30, 22, 5, 3300, 15, 5)
+    people = bytes([2]) + b"".join(
+        struct.pack("<7B32s2BHBB12B", 1, driver, 0, team, 0, number, 1, name, 1, 0, 0, 1, 0, *[0] * 12)
+        for driver, team, number, name in ((54, 8, 4, b"NORRIS"), (9, 2, 1, b"VERSTAPPEN")))
+    final = bytes([2]) + b"".join(
+        struct.pack("<7BIdBBB24B", pos, 5, pos, points, 0, 3, 2, 80000 + pos, 400.0 + pos, 0, 0, 0, *[0] * 24)
+        for pos, points in ((1, 25), (2, 18)))
+    service.handle(packet(PacketId.SESSION, session, uid=11))
+    service.handle(packet(PacketId.PARTICIPANTS, people, uid=11))
+    service.handle(packet(PacketId.FINAL_CLASSIFICATION, final, uid=11))
+    service.flush()
+
+    def points():
+        return [r["points"] for r in repo.season_data(season)["rounds"][0]["sessions"][0]["results"]]
+
+    assert points() == [25, 18]
+    repo.set_setting(f"points:{season}", "f1-2009")
+    assert points() == [10, 8]
+    assert repo.list_seasons()[0]["pointsSystem"] == "f1-2009"
+    repo.set_setting(f"points:{season}", "game")
+    assert points() == [25, 18]
+
+    assert points_for("f1-2009", "Carrera", 9, True, 2) == 0        # en 2009 puntúan ocho
+    assert points_for("f1-2009", "Carrera", 3, False, 0) == 0       # abandono
+    assert points_for("f1-2009", "Sprint", 1, True, 8) == 8         # el sprint no se toca
+
+
+def test_turquia_y_la_segunda_numeracion_de_equipos_del_mod_2009():
+    from app.names import TEAMS_MOD_2009, track_for
+    assert track_for(-1, 5295) == ("GP de Turquía", "Istanbul Park")
+    assert TEAMS_MOD_2009[244] == "Ferrari" and TEAMS_MOD_2009[253] == "Williams"
+    assert all(TEAMS_MOD_2009[i] == TEAMS_MOD_2009[i + 234] for i in range(10, 20))
+
+
+def test_un_mod_que_repite_el_identificador_no_pierde_la_siguiente_carrera():
+    repo = Repo(":memory:")
+    season = repo.create_season("2009")
+    service = TelemetryService(TelemetryStore(repo), save_delay=999)
+
+    def race(track_length, best_base, clock):
+        def send(packet_id, body):
+            data = bytearray(packet(packet_id, body, uid=21))
+            data[15:19] = struct.pack("<f", clock)
+            service.handle(bytes(data))
+        session = struct.pack("<BbbBHBb", 0, 30, 22, 30, track_length, 15, -1)
+        people = bytes([2]) + b"".join(
+            struct.pack("<7B32s2BHBB12B", 1, driver, 0, team, 0, number, 1, name, 1, 0, 0, 1, 0, *[0] * 12)
+            for driver, team, number, name in ((239, 249, 1, b"BUTTON"), (249, 250, 2, b"VETTEL")))
+        final = bytes([2]) + b"".join(
+            struct.pack("<7BIdBBB24B", pos, 30, pos, 0, 0, 3, 2, best_base + pos, 400.0 + pos, 0, 0, 0, *[0] * 24)
+            for pos in (1, 2))
+        send(PacketId.SESSION, session)
+        send(PacketId.PARTICIPANTS, people)
+        send(PacketId.FINAL_CLASSIFICATION, final)
+        service.flush()
+
+    race(5295, 80000, 2600.0)
+    race(5053, 70000, 1.0)      # mismo identificador, el reloj empieza de nuevo
+    race(5053, 70000, 2.0)      # pantalla de resultados repetida: no se duplica
+
+    rounds = repo.season_data(season)["rounds"]
+    assert [r["name"] for r in rounds] == ["GP de Turquía", "GP de Gran Bretaña"]
+    assert [len(r["sessions"]) for r in rounds] == [1, 1]

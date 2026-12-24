@@ -72,8 +72,9 @@ class TelemetryService:
             self.stats["lastPacketAt"] = int(time.time() * 1000)
             self.stats["warning"] = None
 
-            if not self.acc or self.acc.uid != str(header.session_uid):
+            if not self.acc or self.acc.uid != str(header.session_uid) or self._restarted(header):
                 self.flush()
+                self.saved_uids.discard(str(header.session_uid))
                 self.acc = SessionAccumulator(header)
                 self._open_capture(self.acc.uid)
             if self.capture:
@@ -87,6 +88,11 @@ class TelemetryService:
                 self._timer = threading.Timer(self.save_delay, self.flush)
                 self._timer.daemon = True
                 self._timer.start()
+
+    def _restarted(self, header):
+        """Otra sesión con el mismo identificador: el reloj vuelve mucho más atrás que un flashback."""
+        margin = 60 if self.acc.uid in self.saved_uids else 600
+        return header.session_time + margin < self.acc.time
 
     def _check_format(self, data):
         try:

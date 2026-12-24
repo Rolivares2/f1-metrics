@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
 import { fmtMs } from '../data'
 import { at, deltaSeries, fmtDelta, mountTrackMap, toPoints, type TracePoint } from '../lib/trackmap.js'
-import { Chart, Section } from '../components'
+import { Chart, Section, Segmented } from '../components'
+import { Replay } from './Replay'
 import type { Series } from '../charts'
 import type { Telemetry, TelDriver } from '../types'
 
@@ -29,6 +30,7 @@ export function Compare({ sessionId, tel, player }: { sessionId: number; tel: Te
   const mapHandle = useRef<{ set(d: number): void } | null>(null)
   const [laps, setLaps] = useState<LoadedLap[]>([])
   const [cursor, setCursor] = useState<number | null>(null)
+  const [mode, setMode] = useState<'replay' | 'charts'>('replay')
   const name = (car: number | null) => tel.drivers.find((d) => d.car === car)?.driver ?? ''
 
   useEffect(() => {
@@ -44,11 +46,11 @@ export function Compare({ sessionId, tel, player }: { sessionId: number; tel: Te
 
   useEffect(() => {
     const el = mapRef.current
-    if (!el) return
     mapHandle.current = null
+    if (!el || mode !== 'charts') return
     if (laps.length) mapHandle.current = mountTrackMap(el, laps, { onMove: setCursor, sector2: tel.info.sector2LapDistanceStart, sector3: tel.info.sector3LapDistanceStart })
     else el.innerHTML = '<div class="empty">No hay datos de esta vuelta.</div>'
-  }, [laps, tel])
+  }, [laps, tel, mode])
 
   // las dos vueltas se muestrean en las mismas distancias para que el puntero las compare
   const channels = useMemo(() => {
@@ -82,6 +84,10 @@ export function Compare({ sessionId, tel, player }: { sessionId: number; tel: Te
     <>
       {picker('Piloto', COLORS[0], a, setA, false)}
       {picker('Comparar con', COLORS[1], b, setB, true)}
+      <div className="toolbar"><Segmented<'replay' | 'charts'> value={mode} onChange={setMode} options={[['replay', 'Repetición'], ['charts', 'Gráficos']]} /></div>
+      {mode === 'replay' ? (laps.length
+        ? <Replay laps={laps} sector2={tel.info.sector2LapDistanceStart} sector3={tel.info.sector3LapDistanceStart} />
+        : <div className="empty">No hay datos de esta vuelta.</div>) : <>
       <p className="hint">Pasa el puntero por cualquier gráfico: el mapa y el resto se mueven al mismo punto.</p>
       <Section title="Trazada"><div ref={mapRef} /></Section>
       <Section title="Diferencia de tiempo" hint="Por encima de cero, el primer piloto va perdiendo; por debajo, va ganando.">
@@ -95,6 +101,7 @@ export function Compare({ sessionId, tel, player }: { sessionId: number; tel: Te
             yTitle={c.unit} yMin={c.min} yMax={c.max} xFmt={metres} />
         </Section>
       ))}
+      </>}
     </>
   )
 }

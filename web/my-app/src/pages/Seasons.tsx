@@ -39,6 +39,12 @@ export function Seasons() {
           <article key={s.id} className={`sheet season-card ${s.id === seasonId ? 'on' : ''}`}>
             <h3>{s.name}</h3>
             <span className="dim">{s.rounds} {s.rounds === 1 ? 'carrera' : 'carreras'}{s.id === seasonId ? ' · la que estás viendo' : ''}{s.finished ? ' · terminada' : ''}</span>
+            <label className="points-system">Puntos
+              <select value={s.pointsSystem} onChange={(e) => void run(() => api.updateSeason(s.id, { pointsSystem: e.target.value }))}>
+                <option value="game">Los del juego</option>
+                <option value="f1-2009">F1 2009 (10-8-6-5-4-3-2-1)</option>
+              </select>
+            </label>
             <div>
               {s.id !== seasonId && <button className="link" onClick={() => setSeasonId(s.id)}>Abrir</button>}
               <button className="link" onClick={() => void rename(s)}>Cambiar nombre</button>
