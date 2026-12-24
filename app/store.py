@@ -64,11 +64,29 @@ class TelemetryStore:
         name = repo.get_round(open_round)["name"]
         return open_round if not name or name == record["gp"] else repo.create_round(season_id)
 
+    def _free_uid(self, record):
+        """Identificador con el que guardar la sesión, o `None` si ya está guardada.
+
+        Algunos mods repiten el identificador de sesión en carreras distintas: solo es la misma
+        si además coinciden las posiciones y las mejores vueltas.
+        """
+        uid, copy = record["uid"], 1
+        new = sorted((r["pos"], r["bestMs"] or 0) for r in record["results"])
+        while row := self.repo.get("SELECT session_id AS sid FROM telemetry_sessions WHERE uid = ?", uid):
+            stored = self.repo.all("SELECT pos, best_ms AS bestMs FROM results WHERE session_id = ?", row["sid"])
+            if sorted((r["pos"], r["bestMs"] or 0) for r in stored) == new:
+                return None
+            copy += 1
+            uid = f"{record['uid']}-{copy}"
+        return uid
+
     def save(self, record, played_at=None):
         repo = self.repo
         with repo.tx():
-            if repo.get("SELECT 1 AS x FROM telemetry_sessions WHERE uid = ?", record["uid"]):
+            uid = self._free_uid(record)
+            if uid is None:
                 return None
+            record = {**record, "uid": uid}
             season_id = self.active_season(create=True)
             self._unify_names(season_id, record)
             session_id = repo.find_similar(season_id, record["results"], telemetry=False)

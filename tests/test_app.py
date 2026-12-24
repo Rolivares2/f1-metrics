@@ -184,3 +184,34 @@ def test_turquia_y_la_segunda_numeracion_de_equipos_del_mod_2009():
     assert track_for(-1, 5295) == ("GP de Turquía", "Istanbul Park")
     assert TEAMS_MOD_2009[244] == "Ferrari" and TEAMS_MOD_2009[253] == "Williams"
     assert all(TEAMS_MOD_2009[i] == TEAMS_MOD_2009[i + 234] for i in range(10, 20))
+
+
+def test_un_mod_que_repite_el_identificador_no_pierde_la_siguiente_carrera():
+    repo = Repo(":memory:")
+    season = repo.create_season("2009")
+    service = TelemetryService(TelemetryStore(repo), save_delay=999)
+
+    def race(track_length, best_base, clock):
+        def send(packet_id, body):
+            data = bytearray(packet(packet_id, body, uid=21))
+            data[15:19] = struct.pack("<f", clock)
+            service.handle(bytes(data))
+        session = struct.pack("<BbbBHBb", 0, 30, 22, 30, track_length, 15, -1)
+        people = bytes([2]) + b"".join(
+            struct.pack("<7B32s2BHBB12B", 1, driver, 0, team, 0, number, 1, name, 1, 0, 0, 1, 0, *[0] * 12)
+            for driver, team, number, name in ((239, 249, 1, b"BUTTON"), (249, 250, 2, b"VETTEL")))
+        final = bytes([2]) + b"".join(
+            struct.pack("<7BIdBBB24B", pos, 30, pos, 0, 0, 3, 2, best_base + pos, 400.0 + pos, 0, 0, 0, *[0] * 24)
+            for pos in (1, 2))
+        send(PacketId.SESSION, session)
+        send(PacketId.PARTICIPANTS, people)
+        send(PacketId.FINAL_CLASSIFICATION, final)
+        service.flush()
+
+    race(5295, 80000, 2600.0)
+    race(5053, 70000, 1.0)      # mismo identificador, el reloj empieza de nuevo
+    race(5053, 70000, 2.0)      # pantalla de resultados repetida: no se duplica
+
+    rounds = repo.season_data(season)["rounds"]
+    assert [r["name"] for r in rounds] == ["GP de Turquía", "GP de Gran Bretaña"]
+    assert [len(r["sessions"]) for r in rounds] == [1, 1]
