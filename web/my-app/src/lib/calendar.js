@@ -25,4 +25,5 @@ export const GP_2025 = [
   ['GP de Catar', 'Lusail'],
   ['GP de Abu Dabi', 'Yas Marina'],
   ['GP de Malasia', 'Sepang (mod de temporadas antiguas)'],
+  ['GP de Turquía', 'Istanbul Park (mod de temporadas antiguas)'],
 ].map(([name, circuit]) => ({ value: name, label: `${name} — ${circuit}` }));

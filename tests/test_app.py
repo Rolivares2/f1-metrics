@@ -177,3 +177,10 @@ def test_una_temporada_puede_puntuar_con_el_reglamento_de_2009_y_volver_atras():
     assert points_for("f1-2009", "Carrera", 9, True, 2) == 0        # en 2009 puntúan ocho
     assert points_for("f1-2009", "Carrera", 3, False, 0) == 0       # abandono
     assert points_for("f1-2009", "Sprint", 1, True, 8) == 8         # el sprint no se toca
+
+
+def test_turquia_y_la_segunda_numeracion_de_equipos_del_mod_2009():
+    from app.names import TEAMS_MOD_2009, track_for
+    assert track_for(-1, 5295) == ("GP de Turquía", "Istanbul Park")
+    assert TEAMS_MOD_2009[244] == "Ferrari" and TEAMS_MOD_2009[253] == "Williams"
+    assert all(TEAMS_MOD_2009[i] == TEAMS_MOD_2009[i + 234] for i in range(10, 20))

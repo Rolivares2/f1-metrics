@@ -27,6 +27,7 @@ const serrated = (x, teeth, depth, fill) => {
 };
 
 const FLAGS = {
+  tr: ['Turquía', () => `${bg('#E30A17')}${disc(21, 20, 10, '#fff')}${disc(23.5, 20, 8, '#E30A17')}${star(33.5, 20, 5, '#fff', 5, 0.42)}`],
   my: ['Malasia', () => `${rows(...Array.from({ length: 14 }, (_, i) => (i % 2 ? '#fff' : '#CC0001')))}${rect(0, 0, 30, 22.9, '#010066')}${disc(11, 11.5, 6.2, '#FFCC00')}${disc(13, 11.5, 5.2, '#010066')}${star(19.5, 11.5, 5.4, '#FFCC00', 14, 0.55)}`],
   au: ['Australia', () => `${bg('#012169')}${unionJack(30, 20)}${star(15, 30, 6, '#fff', 7, 0.45)}${star(45, 7, 2.6, '#fff', 7)}${star(38, 18, 2.6, '#fff', 7)}${star(52, 15, 2.6, '#fff', 7)}${star(45, 33, 3, '#fff', 7)}${star(48, 22, 1.5, '#fff')}`],
   cn: ['China', () => `${bg('#DE2910')}${star(11, 11, 7, '#FFDE00')}${star(22, 4, 2.3, '#FFDE00')}${star(26, 9, 2.3, '#FFDE00')}${star(26, 16, 2.3, '#FFDE00')}${star(22, 21, 2.3, '#FFDE00')}`],
@@ -57,7 +58,7 @@ const COUNTRY = [
   ['emilia', 'it'], ['monaco', 'mc'], ['espana', 'es'], ['canada', 'ca'], ['austria', 'at'], ['bretana', 'gb'],
   ['belgica', 'be'], ['hungria', 'hu'], ['paises bajos', 'nl'], ['italia', 'it'], ['azerbaiyan', 'az'],
   ['singapur', 'sg'], ['estados unidos', 'us'], ['mexico', 'mx'], ['sao paulo', 'br'], ['las vegas', 'us'],
-  ['catar', 'qa'], ['abu dabi', 'ae'], ['malasia', 'my'],
+  ['catar', 'qa'], ['abu dabi', 'ae'], ['malasia', 'my'], ['turquia', 'tr'],
 ];
 
 /** Bandera del Gran Premio a partir de su nombre; vacío si no se reconoce (nombres propios). */

@@ -11,6 +11,8 @@ TEAMS_MOD_2009 = {
     10: "Ferrari", 11: "Force India", 12: "Toyota", 13: "Renault", 14: "McLaren",
     15: "Brawn GP", 16: "Red Bull", 17: "BMW Sauber", 18: "Toro Rosso", 19: "Williams",
 }
+# Otra versión del mod numera los mismos equipos, en el mismo orden, a partir del 244.
+TEAMS_MOD_2009.update({team + 234: name for team, name in list(TEAMS_MOD_2009.items())})
 
 _DRIVERS = (
     "0:Carlos Sainz|2:Daniel Ricciardo|3:Fernando Alonso|4:Felipe Massa|7:Lewis Hamilton|9:Max Verstappen|"
@@ -54,7 +56,7 @@ TRACKS = {
 }
 
 # Los mods (p. ej. Swofty) envían trackId = -1; la longitud de la pista permite reconocer las conocidas.
-TRACKS_BY_LENGTH = {5551: ("GP de Malasia", "Sepang")}
+TRACKS_BY_LENGTH = {5551: ("GP de Malasia", "Sepang"), 5295: ("GP de Turquía", "Istanbul Park")}
 
 
 def track_for(track_id, length):
