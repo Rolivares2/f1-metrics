@@ -57,7 +57,7 @@ TRACKS = {
 
 # Los mods (p. ej. Swofty) envían trackId = -1; la longitud de la pista permite reconocer las conocidas.
 TRACKS_BY_LENGTH = {5551: ("GP de Malasia", "Sepang"), 5295: ("GP de Turquía", "Istanbul Park"),
-                    5053: ("GP de Gran Bretaña", "Silverstone")}
+                    5053: ("GP de Gran Bretaña", "Silverstone"), 5074: ("GP de Alemania", "Nürburgring")}
 
 
 def track_for(track_id, length):

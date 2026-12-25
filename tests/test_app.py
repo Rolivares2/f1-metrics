@@ -205,10 +205,14 @@ def test_un_mod_que_repite_el_identificador_no_pierde_la_siguiente_carrera():
             for pos in (1, 2))
         send(PacketId.SESSION, session)
         send(PacketId.PARTICIPANTS, people)
+        if late:        # los resultados llegan después, con una hora muy anterior a la de la bandera
+            clock = 1900.0
         send(PacketId.FINAL_CLASSIFICATION, final)
         service.flush()
 
+    late = True
     race(5295, 80000, 2600.0)
+    late = False
     race(5053, 70000, 1.0)      # mismo identificador, el reloj empieza de nuevo
     race(5053, 70000, 2.0)      # pantalla de resultados repetida: no se duplica
 

@@ -72,7 +72,7 @@ class TelemetryService:
             self.stats["lastPacketAt"] = int(time.time() * 1000)
             self.stats["warning"] = None
 
-            if not self.acc or self.acc.uid != str(header.session_uid) or self._restarted(header):
+            if not self.acc or self.acc.uid != str(header.session_uid) or self._restarted(header, packet_id):
                 self.flush()
                 self.saved_uids.discard(str(header.session_uid))
                 self.acc = SessionAccumulator(header)
@@ -89,8 +89,14 @@ class TelemetryService:
                 self._timer.daemon = True
                 self._timer.start()
 
-    def _restarted(self, header):
-        """Otra sesión con el mismo identificador: el reloj vuelve mucho más atrás que un flashback."""
+    def _restarted(self, header, packet_id):
+        """Otra sesión con el mismo identificador: el reloj vuelve mucho más atrás que un flashback.
+
+        Solo lo decide el paquete de sesión: tras la carrera llegan resultados e historiales con la
+        hora antigua, y tomarlos como una sesión nueva descartaría la que se acaba de correr.
+        """
+        if packet_id != PacketId.SESSION:
+            return False
         margin = 60 if self.acc.uid in self.saved_uids else 600
         return header.session_time + margin < self.acc.time
 
